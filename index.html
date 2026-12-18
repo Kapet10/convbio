@@ -1322,7 +1322,7 @@
 
         let cls = "badge-ok";
         let label = "Dans les valeurs usuelles";
-        if (silVal < minSil) { cls = "badge-low"; label = "Inférieur aux valeurs usuelles"; }
+        if (silVal < minSil) { cls = "badge-low"; label = "Inférieur aux app.netlify.com/drop usuelles"; }
         else if (silVal > maxSil) { cls = "badge-high"; label = "Supérieur aux valeurs usuelles"; }
 
         statusBadge.innerHTML = `<span class="badge ${cls}">${label} (${formatSmart(minTarget)} – ${formatSmart(maxTarget)} ${getUnitText(toId)})</span>`;

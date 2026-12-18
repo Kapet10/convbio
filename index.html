@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f766e" />
-  <title>BioConv — Sérum, Urines & Pourcentages</title>
+  <title>CONVBIO — Convertisseur Biologie Médicale Complet</title>
   <style>
     :root {
       --primary: #0d9488;
@@ -12,7 +12,7 @@
       --primary-light: #ccfbf1;
       --primary-soft: #f0fdfa;
       --accent: #0284c7;
-      --bg: #f1f5f9;
+      --bg: #eef2f6;
       --card: #ffffff;
       --text: #0f172a;
       --muted: #64748b;
@@ -34,36 +34,104 @@
     body {
       margin: 0;
       padding: 0;
-      background: var(--bg);
+      background: linear-gradient(160deg, #e0f2fe 0%, #f1f5f9 50%, #ccfbf1 100%);
       color: var(--text);
       display: flex;
       justify-content: center;
       min-height: 100vh;
     }
 
+    /* --- ÉCRAN DE COUVERTURE PLEIN ÉCRAN (9:16 PORTRAIT) --- */
+    .splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background-color: #0b2545;
+      background-position: center center;
+      background-size: cover;
+      background-repeat: no-repeat;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      transition: opacity 0.4s ease, visibility 0.4s ease;
+    }
+
+    .splash-screen.hidden-splash {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-title {
+      margin: 0;
+      font-size: clamp(2.8rem, 11vw, 5.5rem);
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: linear-gradient(180deg, #ffffff 0%, #e0f2fe 52%, #7dd3fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 6px 24px rgba(14, 165, 233, 0.55));
+      user-select: none;
+      text-align: center;
+      padding: 0 16px;
+    }
+
+    .splash-title.hidden-title { display: none; }
+
+    .splash-bottom-bar {
+      position: fixed;
+      bottom: 24px;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 0 16px;
+      z-index: 10000;
+    }
+
+    .enter-btn {
+      padding: 13px 36px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(135deg, #0284c7 0%, #0d9488 100%);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .enter-btn:active { transform: scale(0.97); }
+
+    /* --- APPLICATION PRINCIPALE --- */
     .container {
-      background: var(--card);
       width: 100%;
       max-width: 620px;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      background: transparent;
     }
 
     @media (min-width: 640px) {
       body { padding: 24px 16px; align-items: center; }
       .container {
         min-height: auto;
-        border-radius: 18px;
+        border-radius: 22px;
         overflow: hidden;
-        box-shadow: 0 20px 45px rgba(15, 23, 42, 0.10);
+        background: var(--card);
+        box-shadow: 0 24px 50px rgba(15, 23, 42, 0.12);
       }
     }
 
     .header {
-      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 60%, var(--accent) 100%);
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 58%, var(--accent) 100%);
       color: #ffffff;
-      padding: 20px 18px;
+      padding: 18px 18px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -71,78 +139,121 @@
       position: sticky;
       top: 0;
       z-index: 50;
+      box-shadow: 0 4px 16px rgba(13, 148, 136, 0.25);
     }
 
     .header-text h1 {
       margin: 0 0 2px 0;
-      font-size: 1.25rem;
-      font-weight: 700;
+      font-size: 1.28rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
     }
 
     .header-text p {
       margin: 0;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       opacity: 0.92;
     }
 
-    .reset-btn {
-      background: rgba(255, 255, 255, 0.2);
+    .header-actions { display: flex; gap: 6px; }
+
+    .header-btn {
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
       color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.35);
       border-radius: 10px;
-      padding: 9px 12px;
-      font-size: 0.82rem;
+      padding: 8px 12px;
+      font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
+      transition: background 0.2s ease;
     }
 
-    .reset-btn:active { background: rgba(255, 255, 255, 0.35); }
+    .header-btn:active { background: rgba(255, 255, 255, 0.35); }
 
+    /* --- ZONE DE CONVERSION CENTRÉE ET EMBELLIE --- */
     .body-content {
-      padding: 18px 16px 28px 16px;
       flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 22px 16px 32px 16px;
     }
 
     @media (min-width: 640px) {
-      .body-content { padding: 26px 28px 28px 28px; }
+      .body-content {
+        padding: 32px 28px 34px 28px;
+        background: #f8fafc;
+      }
     }
 
-    .form-group {
-      margin-bottom: 16px;
-      position: relative;
+    /* Carte blanche flottante autour des champs */
+    .body-content > .form-group,
+    .body-content > .units-row,
+    .body-content > .meta-strip {
+      background: #ffffff;
+      padding: 16px;
+      margin-bottom: 0;
+      border-left: 1px solid rgba(203, 213, 225, 0.6);
+      border-right: 1px solid rgba(203, 213, 225, 0.6);
     }
+
+    .body-content > #comboContainer {
+      border-top: 1px solid rgba(203, 213, 225, 0.6);
+      border-radius: 20px 20px 0 0;
+      padding-top: 22px;
+      box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.04);
+    }
+
+    .body-content > #numericInputGroup,
+    .body-content > #dictInputGroup {
+      border-bottom: 1px solid rgba(203, 213, 225, 0.6);
+      border-radius: 0 0 20px 20px;
+      padding-bottom: 22px;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.08);
+    }
+
+    .form-group { position: relative; }
 
     label {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-weight: 600;
-      font-size: 0.88rem;
-      color: #334155;
-      margin-bottom: 6px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      color: #1e293b;
+      margin-bottom: 8px;
     }
 
     label span.hint {
-      font-weight: 500;
-      font-size: 0.76rem;
-      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.75rem;
+      color: var(--primary-dark);
+      background: var(--primary-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid #99f6e4;
     }
 
     select, input[type="number"], input[type="text"] {
       width: 100%;
-      padding: 12px 13px;
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
+      padding: 13px 14px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
       font-size: 16px;
       outline: none;
-      background: #fff;
+      background: #f8fafc;
       color: var(--text);
+      transition: all 0.2s ease;
     }
 
     select:focus, input:focus {
+      background: #ffffff;
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
+      box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.14);
     }
 
     .combo-wrapper {
@@ -151,9 +262,7 @@
       align-items: center;
     }
 
-    .combo-wrapper input {
-      padding-right: 74px;
-    }
+    .combo-wrapper input { padding-right: 74px; }
 
     .combo-actions {
       position: absolute;
@@ -177,18 +286,17 @@
 
     .param-dropdown {
       position: absolute;
-      top: 100%;
-      left: 0;
-      right: 0;
+      top: calc(100% - 10px);
+      left: 16px;
+      right: 16px;
       z-index: 100;
-      margin-top: 6px;
       background: #fff;
       border: 1px solid var(--border);
-      border-radius: 12px;
-      max-height: 54vh;
+      border-radius: 14px;
+      max-height: 50vh;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
-      box-shadow: 0 16px 32px rgba(15, 23, 42, 0.22);
+      box-shadow: 0 18px 36px rgba(15, 23, 42, 0.20);
       display: none;
     }
 
@@ -207,19 +315,9 @@
 
     .param-item:last-child { border-bottom: none; }
     .param-item:active { background: var(--primary-soft); }
+    .param-item.active { background: var(--primary-light); color: var(--primary-dark); font-weight: 700; }
 
-    .param-item.active {
-      background: var(--primary-light);
-      color: var(--primary-dark);
-      font-weight: 700;
-    }
-
-    .param-meta {
-      font-size: 0.75rem;
-      color: var(--muted);
-      white-space: nowrap;
-      font-family: monospace;
-    }
+    .param-meta { font-size: 0.75rem; color: var(--muted); white-space: nowrap; font-family: monospace; }
 
     .cat-tag {
       display: inline-block;
@@ -233,61 +331,65 @@
       text-transform: uppercase;
     }
 
-    .cat-tag.serum {
-      background: #fee2e2;
-      color: #991b1b;
-    }
-
-    .cat-tag.urine {
-      background: #fef3c7;
-      color: #92400e;
-    }
+    .cat-tag.serum { background: #fee2e2; color: #991b1b; }
+    .cat-tag.urine { background: #fef3c7; color: #92400e; }
+    .cat-tag.nfs { background: #e0e7ff; color: #3730a3; }
+    .cat-tag.para { background: #dcfce7; color: #166534; }
+    .cat-tag.horm { background: #fae8ff; color: #86198f; }
+    .cat-tag.immuno { background: #e0f2fe; color: #075985; }
 
     .meta-strip {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-bottom: 14px;
+      padding-top: 4px !important;
+      padding-bottom: 8px !important;
     }
 
     .meta-pill {
       background: #f1f5f9;
       border: 1px solid #e2e8f0;
       color: #334155;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 600;
-      padding: 4px 9px;
-      border-radius: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
     }
 
     .units-row {
       display: grid;
       grid-template-columns: 1fr auto 1fr;
-      gap: 8px;
+      gap: 10px;
       align-items: end;
-      margin-bottom: 16px;
     }
 
     button.swap-btn {
       background: linear-gradient(135deg, var(--primary-dark), var(--primary));
       color: #fff;
       border: none;
-      border-radius: 10px;
-      padding: 0 14px;
-      font-size: 1.15rem;
+      border-radius: 50%;
+      width: 46px;
+      height: 46px;
+      padding: 0;
+      font-size: 1.2rem;
       font-weight: 700;
       cursor: pointer;
-      height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 14px rgba(13, 148, 136, 0.30);
+      transition: transform 0.15s ease;
     }
 
-    button.swap-btn:active { opacity: 0.85; }
+    button.swap-btn:active { transform: scale(0.92); }
 
     .result-card {
       margin-top: 18px;
-      padding: 18px;
-      border-radius: 14px;
-      background: linear-gradient(180deg, var(--primary-soft) 0%, #f8fafc 100%);
-      border: 1.5px solid #99f6e4;
+      padding: 20px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #f0fdfa 0%, #ffffff 100%);
+      border: 1.5px solid #5eead4;
+      box-shadow: 0 12px 28px rgba(13, 148, 136, 0.12);
     }
 
     .result-top {
@@ -298,7 +400,7 @@
     }
 
     .result-main {
-      font-size: 1.65rem;
+      font-size: 1.7rem;
       font-weight: 800;
       color: var(--primary-dark);
       margin-bottom: 6px;
@@ -307,20 +409,21 @@
 
     .copy-btn {
       background: #ffffff;
-      border: 1px solid var(--border);
-      color: #334155;
-      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      color: #0f172a;
+      border-radius: 10px;
       padding: 8px 12px;
       font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
     }
 
     .badge {
       display: inline-block;
-      padding: 6px 10px;
-      border-radius: 7px;
+      padding: 6px 11px;
+      border-radius: 8px;
       font-size: 0.82rem;
       font-weight: 600;
       margin-bottom: 12px;
@@ -346,8 +449,8 @@
 
     .equiv-item {
       background: #fff;
-      padding: 9px 11px;
-      border-radius: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
       border: 1px solid #e2e8f0;
       display: flex;
       justify-content: space-between;
@@ -361,7 +464,7 @@
       margin-top: 12px;
       padding: 12px;
       background: #ffffff;
-      border-radius: 10px;
+      border-radius: 12px;
       border: 1px solid #cbd5e1;
     }
 
@@ -412,23 +515,36 @@
   </style>
 </head>
 <body>
+
+  <!-- ÉCRAN DE COUVERTURE PLEIN ÉCRAN (9:16 PORTRAIT) -->
+  <div class="splash-screen" id="splashScreen">
+    <h1 class="splash-title" id="splashTitle">CONVBIO</h1>
+    <div class="splash-bottom-bar" id="splashBottomBar">
+      <button type="button" class="enter-btn" id="enterAppBtn">Ouvrir</button>
+    </div>
+  </div>
+
+  <!-- APPLICATION PRINCIPALE -->
   <div class="container">
     <div class="header">
       <div class="header-text">
-        <h1>BioConv — Sérum & Urines</h1>
-        <p id="headerSubtitle">Paramètres Sérum + Urines + % (A–Z) • Hors ligne</p>
+        <h1>CONVBIO</h1>
+        <p id="headerSubtitle">Sérum, Urines, Hormones, Immuno & % (A–Z)</p>
       </div>
-      <button type="button" class="reset-btn" id="resetAllBtn">↺ Effacer</button>
+      <div class="header-actions">
+        <button type="button" class="header-btn" id="showCoverBtn">🏠 Accueil</button>
+        <button type="button" class="header-btn" id="resetAllBtn">↺ Effacer</button>
+      </div>
     </div>
 
     <div class="body-content">
       <div class="form-group" id="comboContainer">
         <label for="searchParam">
-          <span>Paramètre (Sérum / Urines)</span>
+          <span>Paramètre biologique (Nom ou sigle)</span>
           <span class="hint" id="paramCountHint">A → Z</span>
         </label>
         <div class="combo-wrapper">
-          <input type="text" id="searchParam" autocomplete="off" value="" placeholder="Taper nom, sérum ou urine..." />
+          <input type="text" id="searchParam" autocomplete="off" value="" placeholder="Ex: GLU, TSH, FER, CREA, urine..." />
           <div class="combo-actions">
             <button type="button" class="icon-btn hidden" id="clearParamBtn">✕</button>
             <button type="button" class="icon-btn" id="toggleListBtn">▼</button>
@@ -437,19 +553,16 @@
         <div class="param-dropdown" id="paramDropdown"></div>
       </div>
 
-      <!-- Infos extraites de la fiche -->
       <div class="meta-strip hidden" id="metaStrip"></div>
 
-      <!-- Protides totaux pour la conversion % <-> g/L de l'électrophorèse -->
       <div class="form-group hidden" id="totalProtGroup">
         <label for="totalProtInput">
           <span>Protides totaux sériques (g/L)</span>
-          <span class="hint">Réf : 60 – 80 g/L</span>
+          <span class="hint">Réf : 60 – 85 g/L</span>
         </label>
         <input type="number" id="totalProtInput" inputmode="decimal" step="0.1" min="1" value="70" placeholder="Ex: 70" />
       </div>
 
-      <!-- Sélecteurs d'unités -->
       <div class="units-row" id="unitsRow">
         <div>
           <label for="fromUnit">De l'unité</label>
@@ -462,13 +575,11 @@
         </div>
       </div>
 
-      <!-- Saisie numérique -->
       <div class="form-group" id="numericInputGroup">
         <label for="inputValue" id="inputLabel">Valeur mesurée</label>
         <input type="number" id="inputValue" inputmode="decimal" step="any" min="0" value="" placeholder="Saisir le résultat..." />
       </div>
 
-      <!-- Saisie dictionnaire -->
       <div class="form-group hidden" id="dictInputGroup">
         <label for="dictSelect">Résultat qualitatif (Dictionnaire)</label>
         <select id="dictSelect"></select>
@@ -488,7 +599,66 @@
   </div>
 
   <script>
-    // Toutes les unités de conversion incluant %, ‰ et ppm
+    // =========================================================================
+    // FOND PAR DÉFAUT ENCODÉ EN JS (BLEU MÉDICAL ÉPURÉ)
+    // =========================================================================
+    const DEFAULT_COVER_SVG = `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#0b2545"/>
+            <stop offset="55%" stop-color="#0f4c81"/>
+            <stop offset="100%" stop-color="#0d9488"/>
+          </linearGradient>
+          <radialGradient id="glow" cx="50%" cy="50%" r="45%">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.35"/>
+            <stop offset="100%" stop-color="#0b2545" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect width="1280" height="720" fill="url(#bg)"/>
+        <rect width="1280" height="720" fill="url(#glow)"/>
+      </svg>
+    `.trim();
+
+    const DEFAULT_COVER_DATA_URI = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(DEFAULT_COVER_SVG);
+    const STORAGE_KEY_BG = "convbio_custom_cover_b64";
+
+    const splashScreen = document.getElementById("splashScreen");
+    const splashTitle = document.getElementById("splashTitle");
+    const splashBottomBar = document.getElementById("splashBottomBar");
+    const enterAppBtn = document.getElementById("enterAppBtn");
+    const showCoverBtn = document.getElementById("showCoverBtn");
+
+    function applyCoverImage() {
+      const savedImg = localStorage.getItem(STORAGE_KEY_BG);
+      if (savedImg) {
+        splashScreen.style.backgroundImage = `url('${savedImg}')`;
+        splashTitle.classList.add("hidden-title");
+      } else {
+        splashScreen.style.backgroundImage = `url("${DEFAULT_COVER_DATA_URI}")`;
+        splashTitle.classList.remove("hidden-title");
+      }
+    }
+
+    applyCoverImage();
+
+    splashBottomBar.addEventListener("click", (e) => e.stopPropagation());
+
+    splashScreen.addEventListener("click", () => {
+      splashScreen.classList.add("hidden-splash");
+    });
+
+    enterAppBtn.addEventListener("click", () => {
+      splashScreen.classList.add("hidden-splash");
+    });
+
+    showCoverBtn.addEventListener("click", () => {
+      splashScreen.classList.remove("hidden-splash");
+    });
+
+    // =========================================================================
+    // JEUX D'UNITÉS & PARAMÈTRES
+    // =========================================================================
     const UNIT_SETS = {
       chem: [
         { id: "g/L",    label: "g/L (‰)",           type: "mass",  factor: 1 },
@@ -500,6 +670,7 @@
         { id: "ug/L",   label: "µg/L (ng/mL)",      type: "mass",  factor: 1e-6 },
         { id: "ug/dL",  label: "µg/dL",             type: "mass",  factor: 1e-5 },
         { id: "ng/dL",  label: "ng/dL (pg/mL)",      type: "mass",  factor: 1e-8 },
+        { id: "pg/mL",  label: "pg/mL",             type: "mass",  factor: 1e-9 },
         { id: "mmol/L", label: "mmol/L",            type: "molar", molFactor: 1e-3 },
         { id: "umol/L", label: "µmol/L",            type: "molar", molFactor: 1e-6 },
         { id: "nmol/L", label: "nmol/L",            type: "molar", molFactor: 1e-9 },
@@ -545,518 +716,224 @@
         { id: "g/dL",  label: "g/dL",               type: "gL",  factor: 10 },
         { id: "mg/L",  label: "mg/L",               type: "gL",  factor: 1e-3 },
         { id: "mg/dL", label: "mg/dL",              type: "gL",  factor: 1e-2 }
+      ],
+      pctOnly: [
+        { id: "%",      label: "%",                 factor: 1 },
+        { id: "ratio",  label: "Fraction (0–1)",    factor: 100 }
+      ],
+      wbcPlt: [
+        { id: "G/L",     label: "10³/mm³ (G/L)",    factor: 1 },
+        { id: "/mm3",    label: "/mm³ (/µL)",       factor: 0.001 },
+        { id: "10^9/L",  label: "10⁹/L",            factor: 1 }
+      ],
+      rbc: [
+        { id: "T/L",     label: "10⁶/mm³ (T/L)",    factor: 1 },
+        { id: "10^12/L", label: "10¹²/L",           factor: 1 },
+        { id: "/mm3",    label: "/mm³ (/µL)",       factor: 1e-6 }
+      ],
+      vol: [
+        { id: "fL",      label: "fL (µm³)",         factor: 1 },
+        { id: "um3",     label: "µm³",              factor: 1 }
+      ],
+      massCell: [
+        { id: "pg",      label: "pg",               factor: 1 },
+        { id: "fmol",    label: "fmol (Hb)",        factor: 16.11 }
+      ],
+      parasite: [
+        { id: "/uL",     label: "tropho./µL",       factor: 1 },
+        { id: "/mm3",    label: "tropho./mm³",      factor: 1 },
+        { id: "/mL",     label: "tropho./mL",       factor: 0.001 }
+      ],
+      osmo: [
+        { id: "mOsm/kg", label: "mOsm/kg H₂O",      factor: 1 },
+        { id: "mOsm/L",  label: "mOsm/L",           factor: 1 },
+        { id: "mmol/kg", label: "mmol/kg",          factor: 1 }
+      ],
+      hormUI: [
+        { id: "mUI/L",   label: "mUI/L (µUI/mL)",   factor: 1 },
+        { id: "UI/L",    label: "UI/L (mUI/mL)",    factor: 1000 },
+        { id: "uUI/mL",  label: "µUI/mL",           factor: 1 }
+      ],
+      rac: [
+        { id: "mg/g",    label: "mg/g créat.",      factor: 1 },
+        { id: "mg/mmol", label: "mg/mmol créat.",   factor: 8.84 }
+      ],
+      ratioOnly: [
+        { id: "Ratio",   label: "Ratio (sans unité)", factor: 1 }
       ]
     };
 
     const UNIT_DISPLAY_NAMES = {
       permil: "‰ (g/L)",
-      "%": "%"
+      "%": "%",
+      ratio: "fraction"
     };
 
     function getUnitText(id) {
       return UNIT_DISPLAY_NAMES[id] || id;
     }
 
-    // Tous les paramètres en version Sérum ET Urines (miction / 24h)
     const RAW_PARAMETERS = [
-      // Acétone
-      {
-        id: "acetone_urine",
-        name: "Acétone recherche miction (Urines)",
-        cat: "Urines",
-        sample: "Urines",
-        panel: "None",
-        mode: "chem",
-        silUnit: "mg/L",
-        M: 58.08,
-        refText: "< 0.00 mg/L",
-        refCheck: (v) => v <= 0 ? { cls: "badge-ok", label: "Normal (< 0.00 mg/L)" } : { cls: "badge-high", label: "Présence détectée (> 0.00 mg/L)" }
-      },
-      {
-        id: "acetone_serum",
-        name: "Acétonémie (Acétone — Sérum)",
-        cat: "Sérum",
-        sample: "Sérum",
-        panel: "Bilan Biochimique",
-        mode: "chem",
-        silUnit: "mg/L",
-        M: 58.08,
-        refRange: [0.00, 10.00]
-      },
+      // --- BIOCHIMIE / SÉRUM / URINES ---
+      { id: "acetone_urine", name: "Acétone / Corps cétoniques (CET — Urines)", cat: "Urines", sample: "Urines", panel: "Bandelette / Urines", mode: "chem", silUnit: "mg/L", M: 58.08, refText: "< 0.00 mg/L", refCheck: (v) => v <= 0 ? { cls: "badge-ok", label: "Normal (< 0.00 mg/L)" } : { cls: "badge-high", label: "Présence détectée (> 0.00 mg/L)" } },
+      { id: "acetone_serum", name: "Acétonémie (Acétone — Sérum)", cat: "Sérum", sample: "Sérum", panel: "Bilan Biochimique", mode: "chem", silUnit: "mg/L", M: 58.08, refRange: [0.00, 10.00] },
+      { id: "acides_biliaires", name: "Acides biliaires (AB — Sérum)", cat: "Sérum", sample: "Sérum", panel: "Bilan Hépatique", mode: "chem", silUnit: "umol/L", M: 408.57, refRange: [0.0, 10.0] },
+      { id: "acide_citrique", name: "Acide citrique (CIT — Urines 24h)", cat: "Urines", sample: "Urines (24 h)", panel: "Lithiase urinaire", mode: "urine24", silUnit: "mg/24h", M: 192.12, refRange: [300.0, 900.0] },
+      { id: "acide_hippurique", name: "Acide hippurique (AH — Urines)", cat: "Urines", sample: "Urines", panel: "Toxicologie", mode: "chem", silUnit: "mg/L", M: 179.17, refRange: [0.0, 1500.0] },
+      { id: "acide_hva", name: "Acide homovanillique (HVA — Urines 24h)", cat: "Urines", sample: "Urines (24 h)", panel: "Catécholamines", mode: "urine24", silUnit: "mg/24h", M: 182.17, refRange: [1.4, 8.8] },
+      { id: "acide_oxalique", name: "Acide oxalique (OX — Urines 24h)", cat: "Urines", sample: "Urines (24 h)", panel: "Lithiase urinaire", mode: "urine24", silUnit: "mg/24h", M: 90.03, refRange: [10.0, 45.0] },
+      { id: "acide_urique_serum", name: "Acide urique (AU — Sérum)", cat: "Sérum", sample: "Sérum", panel: "Bilan Rénal", mode: "chem", silUnit: "mg/L", M: 168.11, refRange: [30.00, 60.00] },
+      { id: "acide_urique_urine", name: "Acide urique urinaire (AUU — 24h)", cat: "Urines", sample: "Urines (24 h)", panel: "Bilan Rénal", mode: "urine24", silUnit: "mg/24h", M: 168.11, refRange: [250.0, 750.0] },
+      { id: "acide_vma", name: "Acide vanylmandélique (VMA — Urines 24h)", cat: "Urines", sample: "Urines (24 h)", panel: "Catécholamines", mode: "urine24", silUnit: "mg/24h", M: 198.17, refRange: [2.0, 7.0] },
+      { id: "albumine_serum", name: "Albumine sérique (ALB — Sérum)", cat: "Sérum", sample: "Sérum", panel: "Bilan Biochimique", mode: "chem", silUnit: "g/L", M: 66430.0, refRange: [35, 50] },
+      { id: "albumine_urine", name: "Albumine urinaire (ALBU — Urines)", cat: "Urines", sample: "Urines", panel: "Bilan Rénal", mode: "chem", silUnit: "g/L", M: 66430.0, refRange: [0.00, 0.02] },
+      { id: "micro_albuminurie_24h", name: "Microalbuminurie (MAU — Urines 24h)", cat: "Urines", sample: "Urines (24 h)", panel: "Bilan Rénal", mode: "urine24", silUnit: "g/24h", M: 66430.0, refRange: [0.00, 0.05] },
+      { id: "alpha2_glob", name: "Alpha 2 Globulines (Sérum)", cat: "Sérum", sample: "Sérum", panel: "Électrophorèse des protéines", mode: "electrophoresis", silUnit: "%", refRange: [7.10, 11.80] },
+      { id: "beta1_glob", name: "Beta 1 Globulines (Sérum)", cat: "Sérum", sample: "Sérum", panel: "Électrophorèse des protéines", mode: "electrophoresis", silUnit: "%", refRange: [4.70, 7.20] },
+      { id: "beta2_glob", name: "Beta 2 Globulines (Sérum)", cat: "Sérum", sample: "Sérum", panel: "Électrophorèse des protéines", mode: "electrophoresis", silUnit: "%", refRange: [3.20, 6.50] },
+      { id: "gamma_glob", name: "Gamma Globulines (Sérum)", cat: "Sérum", sample: "Sérum", panel: "Électrophorèse des protéines", mode: "electrophoresis", silUnit: "%", refRange: [11.10, 18.80] },
+      { id: "ammoniaque", name: "Ammoniaque (NH₃ — Plasma)", cat: "Sérum", sample: "Plasma (EDTA/Héparine)", panel: "Urgences", mode: "chem", silUnit: "umol/L", M: 17.03, refRange: [15.0, 50.0] },
+      { id: "amylase", name: "Amylase (AMY — Sérum)", cat: "Sérum", sample: "Sérum", panel: "Bilan Pancréatique", mode: "enzyme", silUnit: "UI/L", refRange: [28, 100] },
+      { id: "apo_a1", name: "Apolipoprotéine A1 (ApoA1 — Sérum)", cat: "Sérum", sample: "Sérum", panel: "Bilan Lipidique", mode: "chem", silUnit: "g/L", M: 28000.0, refRange: [1.10, 2.05] },
+      { id: "apo_a2", name: "Apolipoprotéine A2 (ApoA2 — Sérum)", cat: "Sérum", sample: "Sérum", panel: "Bilan Lipidique", mode: "chem", silUnit: "g/L", M: 17400.0, refRange: [0.25, 0.50] },
+      { id: "apo_b", name: "Apolipoprotéine B (ApoB — Sérum)", cat: "Sérum", sample: "Sérum", panel: "Bilan Lipidique", mode: "chem", silUnit: "g/L", M: 550000.0, refRange: [0.55, 1.30] },
+      { id: "beta2_micro_serum", name: "Bêta-2-microglobuline (β2M — Sérum)", cat: "Immuno", sample: "Sérum", panel: "Immuno / Néphro", mode: "chem", silUnit: "mg/L", M: 11800.0, refRange: [0.80, 2.40] },
+      { id: "beta2_micro_urine", name: "Bêta-2-microglobuline urinaire (β2M-U)", cat: "Urines", sample: "Urines", panel: "Bilan Rénal", mode: "chem", silUnit: "ug/L", M: 11800.0, refRange: [0.0, 300.0] },
+      { id: "bicarbonates", name: "Bicarbonates (HCO₃⁻ — Sérum)", cat: "Sérum", sample: "Sérum / Plasma", panel: "Ionogramme Sanguin", mode: "ion", silUnit: "mEq/L", M: 61.02, valence: 1, refRange: [22.0, 29.0] },
+      { id: "bil_directe", name: "Bilirubine directe (BD — Sérum)", cat: "Sérum", sample: "Sérum", panel: "Bilan Hépatique", mode: "chem", silUnit: "mg/L", M: 584.66, refRange: [0.00, 3.00] },
+      { id: "bil_indirecte", name: "Bilirubine indirecte (BI — Sérum)", cat: "Sérum", sample: "Sérum", panel: "Bilan Hépatique", mode: "chem", silUnit: "mg/L", M: 584.66, refRange: [1.00, 8.00] },
+      { id: "bil_totale", name: "Bilirubine totale (BT — Sérum)", cat: "Sérum", sample: "Sérum", panel: "Bilan Hépatique", mode: "chem", silUnit: "mg/L", M: 584.66, refRange: [0.00, 10.00] },
+      { id: "bil_urine", name: "Bilirubine urinaire (BIL-U — Urines)", cat: "Urines", sample: "Urines", panel: "Bandelette urinaire", mode: "dict", silUnit: "Qualitatif", dictValues: ["Négatif", "Positif +", "Positif ++", "Positif +++"], normalValue: "Négatif" },
+      { id: "calcium_serum", name: "Calcium (Ca — Sérum)", cat: "Sérum", sample: "Sérum", panel: "Ionogramme Sanguin Complet", mode: "ion", silUnit: "mg/L", M: 40.08, valence: 2, refRange: [85.00, 105.00] },
+      { id: "calcium_corr", name: "Calcium corrigé (Ca corr — Sérum)", cat: "Sérum", sample: "Sérum", panel: "Bilan Phosphocalcique", mode: "ion", silUnit: "mg/L", M: 40.08, valence: 2, refRange: [85.00, 105.00] },
+      { id: "calcium_urine", name: "Calcium urinaire (CaU — Urines 24h)", cat: "Urines", sample: "Urines (24 h)", panel: "Ionogramme Urinaire", mode: "ion24", silUnit: "mg/24h", M: 40.08, valence: 2, refRange: [100.0, 300.0] },
+      { id: "ceruloplasmine", name: "Céruloplasmine (CER — Sérum)", cat: "Sérum", sample: "Sérum", panel: "Bilan Cuivre", mode: "chem", silUnit: "g/L", M: 132000.0, refRange: [0.20, 0.60] },
+      { id: "chlore_serum", name: "Chlore (Cl⁻ — Sérum)", cat: "Sérum", sample: "Sérum", panel: "Ionogramme Sanguin", mode: "ion", silUnit: "mEq/L", M: 35.45, valence: 1, refRange: [98.00, 108.00] },
+      { id: "chlore_urine", name: "Chlorure urinaire (ClU — Urines 24h)", cat: "Urines", sample: "Urines (24 h)", panel: "Ionogramme Urinaire", mode: "ion24", silUnit: "mEq/24h", M: 35.45, valence: 1, refRange: [110.0, 250.0] },
+      { id: "chol_total", name: "Cholestérol total (CT — Sérum)", cat: "Sérum", sample: "Sérum", panel: "Bilan Lipidique", mode: "chem", silUnit: "g/L", M: 386.65, refRange: [1.50, 2.50] },
+      { id: "chol_hdl", name: "HDL-cholestérol (HDL — Sérum)", cat: "Sérum", sample: "Sérum", panel: "Bilan Lipidique", mode: "chem", silUnit: "g/L", M: 386.65, refRange: [0.25, 0.75] },
+      { id: "ldl_chol", name: "LDL-cholestérol (LDL — Sérum)", cat: "Sérum", sample: "Sérum", panel: "Bilan Lipidique", mode: "chem", silUnit: "g/L", M: 386.65, refRange: [0.00, 1.60] },
+      { id: "cholinesterase", name: "Cholinestérase (CHE — Sérum)", cat: "Sérum", sample: "Sérum", panel: "Toxicologie / Foie", mode: "enzyme", silUnit: "UI/L", refRange: [5320, 12920] },
+      { id: "ck_total", name: "Créatine kinase (CK / CPK — Sérum)", cat: "Sérum", sample: "Sérum", panel: "Bilan Cardiaque / Musculaire", mode: "enzyme", silUnit: "UI/L", refRange: [30, 200] },
+      { id: "ck_mb", name: "CK-MB (Sérum)", cat: "Sérum", sample: "Sérum", panel: "Bilan Cardiaque", mode: "enzyme", silUnit: "UI/L", refRange: [0, 25] },
+      { id: "creatininemie", name: "Créatinine (CREA — Sérum)", cat: "Sérum", sample: "Tube Sec - Rouge (Sérum)", panel: "Bilan Rénal", mode: "chem", silUnit: "mg/L", M: 113.12, refRange: [6, 16] },
+      { id: "creatininurie_miction", name: "Créatinine urinaire (CRU — Urines)", cat: "Urines", sample: "Urines", panel: "Bilan Rénal", mode: "chem", silUnit: "mg/L", M: 113.12, refRange: [500, 2000] },
+      { id: "creatininurie_24h", name: "Créatininurie de 24 H (CRU — Urines)", cat: "Urines", sample: "Urines (24 h)", panel: "Bilan Rénal", mode: "urine24", silUnit: "g/24h", M: 113.12, refRange: [0.80, 2.00] },
+      { id: "crp", name: "Protéine C-réactive (CRP — Sérum)", cat: "Sérum", sample: "Sérum", panel: "Bilan Inflammatoire", mode: "chem", silUnit: "mg/L", M: 115000.0, refRange: [0.00, 6.00] },
+      { id: "cuivre", name: "Cuivre (Cu — Sérum)", cat: "Sérum", sample: "Sérum", panel: "Oligo-éléments", mode: "chem", silUnit: "ug/L", M: 63.55, refRange: [700.0, 1400.0] },
+      { id: "cystatine_c", name: "Cystatine C (Cys C — Sérum)", cat: "Sérum", sample: "Sérum", panel: "Bilan Rénal", mode: "chem", silUnit: "mg/L", M: 13359.0, refRange: [0.55, 1.15] },
+      { id: "ethanol", name: "Éthanol (ETH — Sérum / Sang)", cat: "Sérum", sample: "Sérum / Plasma", panel: "Toxicologie", mode: "chem", silUnit: "g/L", M: 46.07, refRange: [0.00, 0.00] },
+      { id: "fer_serique", name: "Fer sérique (FER — Sérum)", cat: "Sérum", sample: "Sérum", panel: "Bilan Martial", mode: "chem", silUnit: "ug/dL", M: 55.85, refRange: [60.0, 170.0] },
+      { id: "ferritine", name: "Ferritine (FERR — Sérum)", cat: "Sérum", sample: "Sérum", panel: "Bilan Martial", mode: "chem", silUnit: "ug/L", M: 450000.0, refRange: [20.0, 300.0] },
+      { id: "folates", name: "Folates (Vitamine B9 — Sérum)", cat: "Sérum", sample: "Sérum", panel: "Vitamines", mode: "chem", silUnit: "ug/L", M: 441.4, refRange: [3.1, 17.5] },
+      { id: "ggt", name: "Gamma-GT (GGT — Sérum)", cat: "Sérum", sample: "Sérum", panel: "Bilan Hépatique", mode: "enzyme", silUnit: "UI/L", refRange: [0, 41] },
+      { id: "glycemie", name: "Glycémie (GLU — Sérum / Plasma)", cat: "Sérum", sample: "Sérum / Plasma", panel: "Bilan Biochimique", mode: "chem", silUnit: "g/L", M: 180.16, refRange: [0.60, 1.10] },
+      { id: "sucre_urine", name: "Glycosurie (GLU-U — Urines)", cat: "Urines", sample: "Urines", panel: "Bilan Diabète", mode: "chem", silUnit: "mg/L", M: 180.16, refText: "< 0.00 mg/L", refCheck: (v) => v <= 0 ? { cls: "badge-ok", label: "Normal (< 0.00 mg/L)" } : { cls: "badge-high", label: "Présence détectée (> 0.00 mg/L)" } },
+      { id: "haptoglobine", name: "Haptoglobine (HAP — Sérum)", cat: "Sérum", sample: "Sérum", panel: "Bilan Hémolyse", mode: "chem", silUnit: "g/L", M: 85000.0, refRange: [0.30, 2.00] },
+      { id: "hba1c", name: "Hémoglobine glyquée (HbA1c)", cat: "Sérum", sample: "Sang total (EDTA)", panel: "Bilan Diabète", mode: "pctOnly", silUnit: "%", refRange: [4.0, 6.0] },
+      { id: "hblibre", name: "Hémoglobine libre (HbL — Plasma)", cat: "Sérum", sample: "Plasma", panel: "Bilan Hémolyse", mode: "chem", silUnit: "mg/L", M: 16114.5, refRange: [0.0, 50.0] },
+      { id: "homocysteine", name: "Homocystéine (HCY — Plasma)", cat: "Sérum", sample: "Plasma", panel: "Bilan Cardiovasculaire", mode: "chem", silUnit: "umol/L", M: 135.19, refRange: [5.0, 15.0] },
+      { id: "lactates", name: "Lactates / Acide lactique (LAC / LACT)", cat: "Sérum", sample: "Plasma (Fluorure)", panel: "Urgences", mode: "chem", silUnit: "mmol/L", M: 90.08, refRange: [0.5, 2.2] },
+      { id: "ldh", name: "Lactate déshydrogénase (LDH — Sérum)", cat: "Sérum", sample: "Sérum", panel: "Bilan Cardiaque / Hémolyse", mode: "enzyme", silUnit: "UI/L", refRange: [135, 225] },
+      { id: "lipase", name: "Lipase (LIP / LIP-P — Sérum)", cat: "Sérum", sample: "Sérum", panel: "Bilan Pancréatique", mode: "enzyme", silUnit: "UI/L", refRange: [13, 60] },
+      { id: "lp_a", name: "Lipoprotéines (a) (Lp(a) — Sérum)", cat: "Sérum", sample: "Sérum", panel: "Bilan Lipidique", mode: "chem", silUnit: "mg/dL", M: 500000.0, refRange: [0.0, 30.0] },
+      { id: "lipoproteines", name: "Lipoprotéines totales (LP — Sérum)", cat: "Sérum", sample: "Sérum", panel: "Bilan Lipidique", mode: "chem", silUnit: "g/L", M: 100000.0, refRange: [4.0, 8.0] },
+      { id: "magnesium_serum", name: "Magnésium (Mg — Sérum)", cat: "Sérum", sample: "Sérum", panel: "Ionogramme Sanguin Complet", mode: "ion", silUnit: "mg/L", M: 24.31, valence: 2, refRange: [16.00, 25.00] },
+      { id: "magnesium_urine", name: "Magnésium urinaire (MgU — Urines 24h)", cat: "Urines", sample: "Urines (24 h)", panel: "Ionogramme Urinaire", mode: "ion24", silUnit: "mg/24h", M: 24.31, valence: 2, refRange: [50.0, 150.0] },
+      { id: "metanephrines", name: "Métanéphrines (MN — Urines 24h)", cat: "Urines", sample: "Urines (24 h)", panel: "Catécholamines", mode: "urine24", silUnit: "ug/24h", M: 197.23, refRange: [50.0, 340.0] },
+      { id: "myoglobine", name: "Myoglobine (MYO — Sérum)", cat: "Sérum", sample: "Sérum", panel: "Bilan Cardiaque", mode: "chem", silUnit: "ug/L", M: 17000.0, refRange: [0.0, 72.0] },
+      { id: "normetanephrines", name: "Normétanéphrines (NMN — Urines 24h)", cat: "Urines", sample: "Urines (24 h)", panel: "Catécholamines", mode: "urine24", silUnit: "ug/24h", M: 183.21, refRange: [88.0, 444.0] },
+      { id: "nt_5", name: "5'-Nucléotidase (5'-NT — Sérum)", cat: "Sérum", sample: "Sérum", panel: "Bilan Hépatique", mode: "enzyme", silUnit: "UI/L", refRange: [0, 10] },
+      { id: "osmolalite_plasma", name: "Osmolalité plasmatique (OSM — Sérum)", cat: "Sérum", sample: "Sérum / Plasma", panel: "Ionogramme", mode: "osmo", silUnit: "mOsm/kg", refRange: [275, 295] },
+      { id: "osmolalite_urine", name: "Osmolalité urinaire (OSMU — Urines)", cat: "Urines", sample: "Urines", panel: "Bilan Rénal", mode: "osmo", silUnit: "mOsm/kg", refRange: [300, 900] },
+      { id: "pal", name: "Phosphatases alcalines (PAL — Sérum)", cat: "Sérum", sample: "Sérum", panel: "Bilan Hépatique", mode: "enzyme", silUnit: "UI/L", refRange: [35, 130] },
+      { id: "acp", name: "Phosphatases acides (ACP — Sérum)", cat: "Sérum", sample: "Sérum", panel: "Bilan Biochimique", mode: "enzyme", silUnit: "UI/L", refRange: [0, 6.5] },
+      { id: "phosphore", name: "Phosphore (PHOS — Sérum)", cat: "Sérum", sample: "Sérum", panel: "Bilan Phosphocalcique", mode: "chem", silUnit: "mg/L", M: 30.97, refRange: [15.0, 68.0] },
+      { id: "phosphore_urine", name: "Phosphore urinaire (PHOSU — Urines 24h)", cat: "Urines", sample: "Urines (24 h)", panel: "Bilan Phosphocalcique", mode: "urine24", silUnit: "mg/24h", M: 30.97, refRange: [400.0, 1300.0] },
+      { id: "potassium_serum", name: "Potassium (K⁺ — Sérum)", cat: "Sérum", sample: "Sérum", panel: "Ionogramme Sanguin", mode: "ion", silUnit: "mEq/L", M: 39.10, valence: 1, refRange: [3.50, 5.50] },
+      { id: "potassium_urine", name: "Potassium urinaire (KU — Urines 24h)", cat: "Urines", sample: "Urines (24 h)", panel: "Ionogramme Urinaire", mode: "ion24", silUnit: "mEq/24h", M: 39.10, valence: 1, refRange: [25.0, 125.0] },
+      { id: "prealbumine", name: "Préalbumine (PALB — Sérum)", cat: "Sérum", sample: "Sérum", panel: "Nutrition", mode: "chem", silUnit: "g/L", M: 55000.0, refRange: [0.20, 0.40] },
+      { id: "pct", name: "Procalcitonine (PCT — Sérum)", cat: "Sérum", sample: "Sérum", panel: "Bilan Infectieux", mode: "chem", silUnit: "ug/L", M: 13000.0, refRange: [0.00, 1.00] },
+      { id: "protides_serum", name: "Protéines totales (PT — Sérum)", cat: "Sérum", sample: "Sérum", panel: "Bilan Biochimique", mode: "chem", silUnit: "g/L", M: 66430.0, refRange: [60.0, 85.0] },
+      { id: "proteinurie_24h", name: "Protéines totales urinaires (PTU — 24h)", cat: "Urines", sample: "Urines (24 h)", panel: "Bilan Rénal", mode: "urine24", silUnit: "g/24h", M: 66430.0, refRange: [0.00, 0.15] },
+      { id: "proteinurie_bandelette", name: "Protéinurie sur bandelette (Urines)", cat: "Urines", sample: "Urines", panel: "Bandelette", mode: "dict", silUnit: "Qualitatif", dictValues: ["Négatif", "Positif +", "Positif ++", "Positif +++"], normalValue: "Négatif" },
+      { id: "pyruvate", name: "Pyruvate (PYR — Sang)", cat: "Sérum", sample: "Sang total", panel: "Métabolisme", mode: "chem", silUnit: "mmol/L", M: 88.06, refRange: [0.03, 0.08] },
+      { id: "rac", name: "Rapport albumine/créatinine urinaire (RAC)", cat: "Urines", sample: "Urines", panel: "Bilan Rénal", mode: "rac", silUnit: "mg/g", refRange: [0.0, 30.0] },
+      { id: "ratio_ag", name: "Rapport albumine/globulines (A/G — Sérum)", cat: "Sérum", sample: "Sérum", panel: "Électrophorèse", mode: "ratioOnly", silUnit: "Ratio", refRange: [1.2, 2.2] },
+      { id: "ratio_ast_alt", name: "Rapport AST / ALT (De Ritis)", cat: "Sérum", sample: "Sérum", panel: "Bilan Hépatique", mode: "ratioOnly", silUnit: "Ratio", refRange: [0.5, 1.2] },
+      { id: "saa", name: "Protéine amyloïde A (SAA — Sérum)", cat: "Immuno", sample: "Sérum", panel: "Bilan Inflammatoire", mode: "chem", silUnit: "mg/L", M: 11700.0, refRange: [0.0, 6.4] },
+      { id: "selenium", name: "Sélénium (Se — Sérum)", cat: "Sérum", sample: "Sérum", panel: "Oligo-éléments", mode: "chem", silUnit: "ug/L", M: 78.96, refRange: [70.0, 150.0] },
+      { id: "sodium_serum", name: "Sodium (Na⁺ — Sérum)", cat: "Sérum", sample: "Sérum", panel: "Ionogramme Sanguin", mode: "ion", silUnit: "mEq/L", M: 22.99, valence: 1, refRange: [135.00, 145.00] },
+      { id: "sodium_urine", name: "Sodium urinaire (NaU — Urines 24h)", cat: "Urines", sample: "Urines (24 h)", panel: "Ionogramme Urinaire", mode: "ion24", silUnit: "mEq/24h", M: 22.99, valence: 1, refRange: [40.0, 220.0] },
+      { id: "tibc", name: "Capacité totale de fixation du fer (TIBC)", cat: "Sérum", sample: "Sérum", panel: "Bilan Martial", mode: "chem", silUnit: "ug/dL", M: 55.85, refRange: [250.0, 450.0] },
+      { id: "transaminases_altl", name: "ALAT / TGP (ALAT — Sérum)", cat: "Sérum", sample: "Sérum", panel: "Bilan Hépatique", mode: "enzyme", silUnit: "UI/L", refRange: [7, 40] },
+      { id: "transaminases_astl", name: "ASAT / TGO (ASAT — Sérum)", cat: "Sérum", sample: "Sérum", panel: "Bilan Hépatique", mode: "enzyme", silUnit: "UI/L", refRange: [6, 30] },
+      { id: "transferrine", name: "Transferrine (TRF — Sérum)", cat: "Sérum", sample: "Sérum", panel: "Bilan Martial", mode: "chem", silUnit: "g/L", M: 79570.0, refRange: [2.00, 3.60] },
+      { id: "triglycerides", name: "Triglycérides (TG — Sérum)", cat: "Sérum", sample: "Sérum", panel: "Bilan Lipidique", mode: "chem", silUnit: "g/L", M: 885.43, refRange: [0.40, 1.60] },
+      { id: "troponine", name: "Troponine (Tn — Sérum)", cat: "Sérum", sample: "Sérum / Plasma", panel: "Bilan Cardiaque", mode: "chem", silUnit: "ng/dL", M: 24000.0, refRange: [0.0, 1.4] },
+      { id: "uree_serum", name: "Urée / BUN (URE — Sérum)", cat: "Sérum", sample: "Sérum", panel: "Bilan Rénal", mode: "chem", silUnit: "g/L", M: 60.06, refRange: [0.15, 0.45] },
+      { id: "uree_urine_miction", name: "Urée urinaire sur miction (UREU — Urines)", cat: "Urines", sample: "Urines", panel: "Bilan Rénal", mode: "chem", silUnit: "g/L", M: 60.06, refRange: [10.0, 25.0] },
+      { id: "uree_urine_24h", name: "Urée urinaire de 24 H (UREU — Urines)", cat: "Urines", sample: "Urines (24 h)", panel: "Bilan Rénal", mode: "urine24", silUnit: "g/24h", M: 60.06, refRange: [15.0, 35.0] },
+      { id: "urobilinogene", name: "Urobilinogène (UBG — Urines)", cat: "Urines", sample: "Urines", panel: "Bandelette urinaire", mode: "chem", silUnit: "mg/L", M: 592.73, refRange: [0.0, 10.0] },
+      { id: "vitamine_b12", name: "Vitamine B12 (B12 — Sérum)", cat: "Sérum", sample: "Sérum", panel: "Vitamines", mode: "chem", silUnit: "pg/mL", M: 1355.37, refRange: [200.0, 900.0] },
+      { id: "vitamine_d", name: "Vitamine D (25-OH-D — Sérum)", cat: "Sérum", sample: "Sérum", panel: "Vitamines", mode: "chem", silUnit: "ug/L", M: 400.64, refRange: [30.0, 100.0] },
+      { id: "zinc", name: "Zinc (Zn — Sérum)", cat: "Sérum", sample: "Sérum", panel: "Oligo-éléments", mode: "chem", silUnit: "ug/L", M: 65.38, refRange: [700.0, 1200.0] },
 
-      // Acide Urique
-      {
-        id: "acide_urique_serum",
-        name: "Acide Urique (Uricémie — Sérum)",
-        cat: "Sérum",
-        sample: "Sérum",
-        panel: "None",
-        mode: "chem",
-        silUnit: "mg/L",
-        M: 168.11,
-        refRange: [30.00, 60.00]
-      },
-      {
-        id: "acide_urique_urine",
-        name: "Acide Urique urinaire (Uricosurie — 24h)",
-        cat: "Urines",
-        sample: "Urines (24 h)",
-        panel: "Bilan Rénal",
-        mode: "urine24",
-        silUnit: "mg/24h",
-        M: 168.11,
-        refRange: [250.0, 750.0]
-      },
+      // --- IMMUNOLOGIE & PROTÉINES SPÉCIFIQUES ---
+      { id: "complement_c3", name: "Complément C3 (C3 — Sérum)", cat: "Immuno", sample: "Sérum", panel: "Immunologie", mode: "chem", silUnit: "g/L", M: 185000.0, refRange: [0.90, 1.80] },
+      { id: "complement_c4", name: "Complément C4 (C4 — Sérum)", cat: "Immuno", sample: "Sérum", panel: "Immunologie", mode: "chem", silUnit: "g/L", M: 205000.0, refRange: [0.10, 0.40] },
+      { id: "iga", name: "Immunoglobuline A (IgA — Sérum)", cat: "Immuno", sample: "Sérum", panel: "Immunologie", mode: "chem", silUnit: "g/L", M: 160000.0, refRange: [0.70, 4.00] },
+      { id: "ige", name: "Immunoglobuline E (IgE — Sérum)", cat: "Immuno", sample: "Sérum", panel: "Allergologie", mode: "hormUI", silUnit: "UI/L", refRange: [0, 100000] },
+      { id: "igg", name: "Immunoglobuline G (IgG — Sérum)", cat: "Immuno", sample: "Sérum", panel: "Immunologie", mode: "chem", silUnit: "g/L", M: 150000.0, refRange: [7.00, 16.00] },
+      { id: "igm", name: "Immunoglobuline M (IgM — Sérum)", cat: "Immuno", sample: "Sérum", panel: "Immunologie", mode: "chem", silUnit: "g/L", M: 970000.0, refRange: [0.40, 2.30] },
 
-      // Albumine & Micro-Albumine
-      {
-        id: "albumine_serum",
-        name: "Albumine sérique (Albuminémie — Sérum)",
-        cat: "Sérum",
-        sample: "Sérum",
-        panel: "Bilan Biochimique",
-        mode: "chem",
-        silUnit: "g/L",
-        M: 66430.0,
-        refRange: [36, 50]
-      },
-      {
-        id: "albumine_urine",
-        name: "Albumine recherche miction (Urines)",
-        cat: "Urines",
-        sample: "Urines",
-        panel: "Bilan Biochimique",
-        mode: "chem",
-        silUnit: "g/L",
-        M: 66430.0,
-        refRange: [0.00, 0.02]
-      },
-      {
-        id: "micro_albuminurie_24h",
-        name: "Micro-Albuminurie de 24 H (Urines)",
-        cat: "Urines",
-        sample: "Urines (24 h)",
-        panel: "None",
-        mode: "urine24",
-        silUnit: "g/24h",
-        M: 66430.0,
-        refRange: [0.00, 0.05]
-      },
+      // --- ENDOCRINOLOGIE & HORMONES ---
+      { id: "angiotensine_2", name: "Angiotensine II (ANG II — Plasma)", cat: "Hormones", sample: "Plasma", panel: "Endocrinologie", mode: "chem", silUnit: "pg/mL", M: 1046.18, refRange: [10.0, 60.0] },
+      { id: "beta_hcg_24h", name: "Prolans (BHCG — Urines 24h)", cat: "Urines", sample: "Urines (24 h)", panel: "Hormonologie", mode: "chem", silUnit: "g/L", M: 36700.0, refRange: [0.05, 0.20] },
+      { id: "beta_hcg_serum", name: "Béta HCG plasmatique (Sérum)", cat: "Hormones", sample: "Sérum", panel: "Hormonologie", mode: "chem", silUnit: "ug/L", M: 36700.0, refRange: [0.00, 0.50] },
+      { id: "cortisol", name: "Cortisol (CORT — Sérum matin)", cat: "Hormones", sample: "Sérum", panel: "Endocrinologie", mode: "chem", silUnit: "ug/dL", M: 362.46, refRange: [5.0, 25.0] },
+      { id: "dheas", name: "DHEA-S (DHEAS — Sérum)", cat: "Hormones", sample: "Sérum", panel: "Endocrinologie", mode: "chem", silUnit: "ug/dL", M: 368.49, refRange: [35.0, 430.0] },
+      { id: "ft3", name: "Triiodothyronine libre (FT3 — Sérum)", cat: "Hormones", sample: "Sérum", panel: "Thyroïde", mode: "chem", silUnit: "pg/mL", M: 650.97, refRange: [2.0, 4.4] },
+      { id: "ft4", name: "Thyroxine libre (FT4 — Sérum)", cat: "Hormones", sample: "Sérum", panel: "Thyroïde", mode: "chem", silUnit: "ng/dL", M: 776.87, refRange: [0.9, 1.7] },
+      { id: "gh", name: "Hormone de croissance (GH — Sérum)", cat: "Hormones", sample: "Sérum", panel: "Endocrinologie", mode: "chem", silUnit: "ug/L", M: 22124.0, refRange: [0.0, 5.0] },
+      { id: "igf1", name: "IGF-1 (Somatomédine C — Sérum)", cat: "Hormones", sample: "Sérum", panel: "Endocrinologie", mode: "chem", silUnit: "ug/L", M: 7649.0, refRange: [100.0, 350.0] },
+      { id: "insuline", name: "Insuline (INS — Sérum)", cat: "Hormones", sample: "Sérum", panel: "Bilan Diabète", mode: "hormUI", silUnit: "mUI/L", refRange: [2.6, 24.9] },
+      { id: "oestradiol", name: "Œstradiol (E2 — Sérum)", cat: "Hormones", sample: "Sérum", panel: "Hormonologie", mode: "chem", silUnit: "pg/mL", M: 272.38, refRange: [15.0, 350.0] },
+      { id: "peptide_c", name: "Peptide C (C-PEP — Sérum)", cat: "Hormones", sample: "Sérum", panel: "Bilan Diabète", mode: "chem", silUnit: "ug/L", M: 3020.0, refRange: [1.1, 4.4] },
+      { id: "progesterone", name: "Progestérone (PROG — Sérum)", cat: "Hormones", sample: "Sérum", panel: "Hormonologie", mode: "chem", silUnit: "ug/L", M: 314.46, refRange: [0.2, 25.0] },
+      { id: "prolactine", name: "Prolactine (PRL — Sérum)", cat: "Hormones", sample: "Sérum", panel: "Hormonologie", mode: "chem", silUnit: "ug/L", M: 23000.0, refRange: [4.0, 23.0] },
+      { id: "pth", name: "Parathormone (PTH — Plasma)", cat: "Hormones", sample: "Plasma (EDTA)", panel: "Bilan Phosphocalcique", mode: "chem", silUnit: "pg/mL", M: 9425.0, refRange: [15.0, 65.0] },
+      { id: "t3", name: "Triiodothyronine totale (T3 — Sérum)", cat: "Hormones", sample: "Sérum", panel: "Thyroïde", mode: "chem", silUnit: "ug/L", M: 650.97, refRange: [0.8, 2.0] },
+      { id: "t4", name: "Thyroxine totale (T4 — Sérum)", cat: "Hormones", sample: "Sérum", panel: "Thyroïde", mode: "chem", silUnit: "ug/dL", M: 776.87, refRange: [5.0, 14.0] },
+      { id: "testosterone", name: "Testostérone (TESTO — Sérum)", cat: "Hormones", sample: "Sérum", panel: "Hormonologie", mode: "chem", silUnit: "ug/L", M: 288.42, refRange: [2.5, 9.0] },
+      { id: "test_grossesse", name: "Test urinaire de grossesse (Urines)", cat: "Urines", sample: "Urines", panel: "Hormonologie", mode: "dict", silUnit: "Qualitatif", dictValues: ["Négatif", "Positif"], normalValue: "Négatif" },
+      { id: "thyroglobuline", name: "Thyroglobuline (TG — Sérum)", cat: "Hormones", sample: "Sérum", panel: "Thyroïde", mode: "chem", silUnit: "ug/L", M: 660000.0, refRange: [1.4, 78.0] },
+      { id: "tsh", name: "TSH (Thyréostimuline — Sérum)", cat: "Hormones", sample: "Sérum", panel: "Thyroïde", mode: "hormUI", silUnit: "mUI/L", refRange: [0.27, 4.20] },
 
-      // Électrophorèse des protéines (Sérum)
-      {
-        id: "alpha2_glob",
-        name: "Alpha 2 Globulines (Sérum)",
-        cat: "Sérum",
-        sample: "Sérum",
-        panel: "Électrophorèse des protéines",
-        mode: "electrophoresis",
-        silUnit: "%",
-        refRange: [7.10, 11.80]
-      },
-      {
-        id: "beta1_glob",
-        name: "Beta 1 Globulines (Sérum)",
-        cat: "Sérum",
-        sample: "Sérum",
-        panel: "Électrophorèse des protéines",
-        mode: "electrophoresis",
-        silUnit: "%",
-        refRange: [4.70, 7.20]
-      },
-      {
-        id: "beta2_glob",
-        name: "Beta 2 Globulines (Sérum)",
-        cat: "Sérum",
-        sample: "Sérum",
-        panel: "Électrophorèse des protéines",
-        mode: "electrophoresis",
-        silUnit: "%",
-        refRange: [3.20, 6.50]
-      },
-      {
-        id: "gamma_glob",
-        name: "Gamma Globulines (Sérum)",
-        cat: "Sérum",
-        sample: "Sérum",
-        panel: "Électrophorèse des protéines",
-        mode: "electrophoresis",
-        silUnit: "%",
-        refRange: [11.10, 18.80]
-      },
+      // --- HÉMATOLOGIE / NFS ---
+      { id: "nfs_leucocytes", name: "Leucocytes (GB — NFS)", cat: "NFS", sample: "Sang total (EDTA)", panel: "NFS", mode: "wbcPlt", silUnit: "G/L", refRange: [4.0, 10.0] },
+      { id: "nfs_erythrocytes", name: "Érythrocytes (GR — NFS)", cat: "NFS", sample: "Sang total (EDTA)", panel: "NFS", mode: "rbc", silUnit: "T/L", refRange: [3.5, 5.5] },
+      { id: "nfs_hb", name: "Hémoglobine (Hb — NFS)", cat: "NFS", sample: "Sang total (EDTA)", panel: "NFS", mode: "chem", silUnit: "g/dL", M: 16114.5, refRange: [12.0, 16.0] },
+      { id: "nfs_ht", name: "Hématocrite (Ht — NFS)", cat: "NFS", sample: "Sang total (EDTA)", panel: "NFS", mode: "pctOnly", silUnit: "%", refRange: [37.0, 47.0] },
+      { id: "nfs_vgm", name: "VGM (Volume Globulaire Moyen — NFS)", cat: "NFS", sample: "Sang total (EDTA)", panel: "NFS", mode: "vol", silUnit: "fL", refRange: [85.0, 95.0] },
+      { id: "nfs_tcmh", name: "TCMH (NFS)", cat: "NFS", sample: "Sang total (EDTA)", panel: "NFS", mode: "massCell", silUnit: "pg", refRange: [27.0, 32.0] },
+      { id: "nfs_ccmh", name: "CCMH (NFS)", cat: "NFS", sample: "Sang total (EDTA)", panel: "NFS", mode: "chem", silUnit: "g/dL", M: 16114.5, refRange: [32.0, 36.0] },
+      { id: "nfs_plaquettes", name: "Plaquettes (PLT — NFS)", cat: "NFS", sample: "Sang total (EDTA)", panel: "NFS", mode: "wbcPlt", silUnit: "G/L", refRange: [150.0, 450.0] },
+      { id: "nfs_lymphocytes", name: "Lymphocytes (Formule — NFS)", cat: "NFS", sample: "Sang total (EDTA)", panel: "NFS", mode: "pctOnly", silUnit: "%", refRange: [20.0, 45.0] },
+      { id: "nfs_monocytes", name: "Monocytes (Formule — NFS)", cat: "NFS", sample: "Sang total (EDTA)", panel: "NFS", mode: "pctOnly", silUnit: "%", refRange: [2.0, 10.0] },
+      { id: "nfs_neutrophiles", name: "Polynucléaires Neutrophiles (NFS)", cat: "NFS", sample: "Sang total (EDTA)", panel: "NFS", mode: "pctOnly", silUnit: "%", refRange: [45.0, 70.0] },
+      { id: "nfs_eosinophiles", name: "Polynucléaires Éosinophiles (NFS)", cat: "NFS", sample: "Sang total (EDTA)", panel: "NFS", mode: "pctOnly", silUnit: "%", refRange: [0.0, 4.0] },
+      { id: "nfs_basophiles", name: "Polynucléaires Basophiles (NFS)", cat: "NFS", sample: "Sang total (EDTA)", panel: "NFS", mode: "pctOnly", silUnit: "%", refRange: [0.0, 1.0] },
 
-      // Béta HCG & Grossesse
-      {
-        id: "beta_hcg_24h",
-        name: "Prolans (BHCG) urines de 24 h (Urines)",
-        cat: "Urines",
-        sample: "Urines (24 h)",
-        panel: "None",
-        mode: "chem",
-        silUnit: "g/L",
-        M: 36700.0,
-        refRange: [0.05, 0.20]
-      },
-      {
-        id: "beta_hcg_serum",
-        name: "Béta HCG plasmatique (Sérum)",
-        cat: "Sérum",
-        sample: "Sérum",
-        panel: "Hormonologie",
-        mode: "chem",
-        silUnit: "ug/L",
-        M: 36700.0,
-        refRange: [0.00, 0.50]
-      },
-      {
-        id: "test_grossesse",
-        name: "Test urinaire de grossesse (Urines)",
-        cat: "Urines",
-        sample: "Urines",
-        panel: "None",
-        mode: "dict",
-        silUnit: "Qualitatif",
-        dictValues: ["Negatif", "Positif"],
-        normalValue: "Negatif"
-      },
-
-      // Bilirubine
-      {
-        id: "bil_directe",
-        name: "Bil directe / Bilirubine directe (Sérum)",
-        cat: "Sérum",
-        sample: "Sérum",
-        panel: "None",
-        mode: "chem",
-        silUnit: "mg/L",
-        M: 584.66,
-        refRange: [0.00, 3.00]
-      },
-      {
-        id: "bil_totale",
-        name: "Bil Totale / Bilirubine Totale (Sérum)",
-        cat: "Sérum",
-        sample: "Sérum",
-        panel: "None",
-        mode: "chem",
-        silUnit: "mg/L",
-        M: 584.66,
-        refRange: [0.00, 10.00]
-      },
-
-      // Calcium
-      {
-        id: "calcium_serum",
-        name: "Calcium / Calcémie (Ca²⁺ — Sérum)",
-        cat: "Sérum",
-        sample: "Sérum",
-        panel: "Ionogramme Sanguin Complet",
-        mode: "ion",
-        silUnit: "mg/L",
-        M: 40.08,
-        valence: 2,
-        refRange: [88.00, 111.00]
-      },
-      {
-        id: "calcium_urine",
-        name: "Calcium urinaire / Calciurie (Urines 24h)",
-        cat: "Urines",
-        sample: "Urines (24 h)",
-        panel: "Ionogramme Urinaire",
-        mode: "ion24",
-        silUnit: "mg/24h",
-        M: 40.08,
-        valence: 2,
-        refRange: [100.0, 300.0]
-      },
-
-      // Chlore
-      {
-        id: "chlore_serum",
-        name: "Chlore / Chlorémie (Cl⁻ — Sérum)",
-        cat: "Sérum",
-        sample: "Sérum",
-        panel: "Ionogramme Sanguin / Complet",
-        mode: "ion",
-        silUnit: "mEq/L",
-        M: 35.45,
-        valence: 1,
-        refRange: [98.00, 110.00]
-      },
-      {
-        id: "chlore_urine",
-        name: "Chlore urinaire / Chlorurie (Urines 24h)",
-        cat: "Urines",
-        sample: "Urines (24 h)",
-        panel: "Ionogramme Urinaire",
-        mode: "ion24",
-        silUnit: "mEq/24h",
-        M: 35.45,
-        valence: 1,
-        refRange: [110.0, 250.0]
-      },
-
-      // Créatinine
-      {
-        id: "creatininemie",
-        name: "Créatininémie (Créatinine — Sérum)",
-        cat: "Sérum",
-        sample: "Tube Sec - Rouge (Sérum)",
-        panel: "None",
-        mode: "chem",
-        silUnit: "mg/L",
-        M: 113.12,
-        refRange: [6, 13]
-      },
-      {
-        id: "creatininurie_miction",
-        name: "Créatininurie sur miction (Créatinine — Urines)",
-        cat: "Urines",
-        sample: "Urines",
-        panel: "Bilan Rénal",
-        mode: "chem",
-        silUnit: "mg/L",
-        M: 113.12,
-        refRange: [500, 2000]
-      },
-      {
-        id: "creatininurie_24h",
-        name: "Créatininurie de 24 H (Créatinine — Urines)",
-        cat: "Urines",
-        sample: "Urines (24 h)",
-        panel: "Bilan Rénal",
-        mode: "urine24",
-        silUnit: "g/24h",
-        M: 113.12,
-        refRange: [0.80, 2.00]
-      },
-
-      // Glucose / Glycémie
-      {
-        id: "glycemie",
-        name: "Glycémie / Glucose (Sérum / Plasma)",
-        cat: "Sérum",
-        sample: "Tube Sec - Rouge (Sérum) / Plasma",
-        panel: "Bilan Biochimique, CHIMIE-LCR",
-        mode: "chem",
-        silUnit: "g/L",
-        M: 180.16,
-        refRange: [0.70, 1.10]
-      },
-      {
-        id: "sucre_urine",
-        name: "Sucre recherche miction / Glycosurie (Urines)",
-        cat: "Urines",
-        sample: "Urines",
-        panel: "None",
-        mode: "chem",
-        silUnit: "mg/L",
-        M: 180.16,
-        refText: "< 0.00 mg/L",
-        refCheck: (v) => v <= 0 ? { cls: "badge-ok", label: "Normal (< 0.00 mg/L)" } : { cls: "badge-high", label: "Présence détectée (> 0.00 mg/L)" }
-      },
-
-      // LDH
-      {
-        id: "ldh",
-        name: "LDH / Lactate Déshydrogénase (Sérum)",
-        cat: "Sérum",
-        sample: "Tube Sec - Rouge (Sérum)",
-        panel: "None",
-        mode: "enzyme",
-        silUnit: "UI/L",
-        refRange: [135, 225]
-      },
-
-      // LDL-Cholestérol
-      {
-        id: "ldl_chol",
-        name: "Ldl-Chol (Sérum)",
-        cat: "Sérum",
-        sample: "Sérum",
-        panel: "None",
-        mode: "chem",
-        silUnit: "g/L",
-        M: 386.65,
-        refRange: [1.12, 1.88]
-      },
-
-      // Magnésium
-      {
-        id: "magnesium_serum",
-        name: "Magnésium / Magnésémie (Mg²⁺ — Sérum)",
-        cat: "Sérum",
-        sample: "Sérum",
-        panel: "Ionogramme Sanguin Complet",
-        mode: "ion",
-        silUnit: "mg/L",
-        M: 24.31,
-        valence: 2,
-        refRange: [15.00, 25.00]
-      },
-      {
-        id: "magnesium_urine",
-        name: "Magnésium urinaire / Magnésurie (Urines 24h)",
-        cat: "Urines",
-        sample: "Urines (24 h)",
-        panel: "Ionogramme Urinaire",
-        mode: "ion24",
-        silUnit: "mg/24h",
-        M: 24.31,
-        valence: 2,
-        refRange: [50.0, 150.0]
-      },
-
-      // Potassium
-      {
-        id: "potassium_serum",
-        name: "Potassium / Kaliémie (K⁺ — Sérum)",
-        cat: "Sérum",
-        sample: "Sérum",
-        panel: "Ionogramme Sanguin / Complet",
-        mode: "ion",
-        silUnit: "mEq/L",
-        M: 39.10,
-        valence: 1,
-        refRange: [3.00, 5.00]
-      },
-      {
-        id: "potassium_urine",
-        name: "Potassium urinaire / Kaliurie (Urines 24h)",
-        cat: "Urines",
-        sample: "Urines (24 h)",
-        panel: "Ionogramme Urinaire",
-        mode: "ion24",
-        silUnit: "mEq/24h",
-        M: 39.10,
-        valence: 1,
-        refRange: [25.0, 125.0]
-      },
-
-      // Protéines / Protéinurie
-      {
-        id: "protides_serum",
-        name: "Protides totaux / Protidémie (Sérum)",
-        cat: "Sérum",
-        sample: "Sérum",
-        panel: "Bilan Biochimique",
-        mode: "chem",
-        silUnit: "g/L",
-        M: 66430.0,
-        refRange: [60.0, 80.0]
-      },
-      {
-        id: "proteinurie_24h",
-        name: "Protéinurie de 24 H (Urines)",
-        cat: "Urines",
-        sample: "Urines (24 h)",
-        panel: "None",
-        mode: "urine24",
-        silUnit: "g/24h",
-        M: 66430.0,
-        refRange: [0.00, 0.15]
-      },
-      {
-        id: "proteinurie_bandelette",
-        name: "Protéinurie sur bandelette (Urines)",
-        cat: "Urines",
-        sample: "Urines",
-        panel: "None",
-        mode: "dict",
-        silUnit: "Qualitatif",
-        dictValues: ["Negatif", "Positif +", "Positif ++", "Positif +++"],
-        normalValue: "Negatif"
-      },
-
-      // Sodium
-      {
-        id: "sodium_serum",
-        name: "Sodium / Natrémie (Na⁺ — Sérum)",
-        cat: "Sérum",
-        sample: "Sérum",
-        panel: "Ionogramme Sanguin / Complet",
-        mode: "ion",
-        silUnit: "mEq/L",
-        M: 22.99,
-        valence: 1,
-        refRange: [135.00, 145.00]
-      },
-      {
-        id: "sodium_urine",
-        name: "Sodium urinaire / Natriurie (Urines 24h)",
-        cat: "Urines",
-        sample: "Urines (24 h)",
-        panel: "Ionogramme Urinaire",
-        mode: "ion24",
-        silUnit: "mEq/24h",
-        M: 22.99,
-        valence: 1,
-        refRange: [40.0, 220.0]
-      },
-
-      // Transaminases
-      {
-        id: "transaminases_altl",
-        name: "Transaminases ALTL / GPT / TGP (Sérum)",
-        cat: "Sérum",
-        sample: "Tube Sec - Rouge (Sérum)",
-        panel: "Bilan Biochimique",
-        mode: "enzyme",
-        silUnit: "UI/L",
-        refRange: [7, 40]
-      },
-      {
-        id: "transaminases_astl",
-        name: "Transaminases ASTL / GOT / TGO (Sérum)",
-        cat: "Sérum",
-        sample: "Tube Sec - Rouge (Sérum)",
-        panel: "Bilan Biochimique",
-        mode: "enzyme",
-        silUnit: "UI/L",
-        refRange: [3, 40]
-      },
-
-      // Urée
-      {
-        id: "uree_serum",
-        name: "Urée / Urémie (Sérum)",
-        cat: "Sérum",
-        sample: "Sérum",
-        panel: "None",
-        mode: "chem",
-        silUnit: "g/L",
-        M: 60.06,
-        refRange: [0.15, 0.45]
-      },
-      {
-        id: "uree_urine_miction",
-        name: "Urée urinaire sur miction (Urines)",
-        cat: "Urines",
-        sample: "Urines",
-        panel: "Bilan Rénal",
-        mode: "chem",
-        silUnit: "g/L",
-        M: 60.06,
-        refRange: [10.0, 25.0]
-      },
-      {
-        id: "uree_urine_24h",
-        name: "Urée urinaire de 24 H (Urines)",
-        cat: "Urines",
-        sample: "Urines (24 h)",
-        panel: "Bilan Rénal",
-        mode: "urine24",
-        silUnit: "g/24h",
-        M: 60.06,
-        refRange: [15.0, 35.0]
-      }
+      // --- PARASITOLOGIE ---
+      { id: "goutte_epaisse", name: "Goutte épaisse (Densité parasitaire)", cat: "Para", sample: "Sang capillaire / EDTA", panel: "Parasitologie", mode: "parasite", silUnit: "/uL", refText: "Négative (0 /µL)", refCheck: (v) => v <= 0 ? { cls: "badge-ok", label: "Négative (0 tropho./µL)" } : { cls: "badge-high", label: "Positive (" + v + " tropho./µL)" } }
     ];
 
     const PARAMETERS = [...RAW_PARAMETERS].sort((a, b) =>
       a.name.localeCompare(b.name, "fr", { sensitivity: "base" })
     );
 
-    document.getElementById("headerSubtitle").textContent = `${PARAMETERS.length} paramètres Sérum & Urines + % (A–Z)`;
+    document.getElementById("headerSubtitle").textContent = `${PARAMETERS.length} paramètres (Biochimie, Hormones, Immuno, NFS)`;
     document.getElementById("paramCountHint").textContent = `${PARAMETERS.length} paramètres (A → Z)`;
 
     let selectedParamId = null;
@@ -1130,6 +1007,9 @@
 
       if (param.silUnit && units.some((u) => u.id === param.silUnit)) {
         fromUnitSelect.value = param.silUnit;
+        if (!toUnitSelect.value) {
+          toUnitSelect.value = param.silUnit;
+        }
       }
     }
 
@@ -1140,7 +1020,8 @@
       const filtered = PARAMETERS.filter((p) =>
         p.name.toLowerCase().includes(query) ||
         p.cat.toLowerCase().includes(query) ||
-        p.sample.toLowerCase().includes(query)
+        p.sample.toLowerCase().includes(query) ||
+        p.panel.toLowerCase().includes(query)
       );
 
       if (filtered.length === 0) {
@@ -1151,7 +1032,14 @@
       filtered.forEach((p) => {
         const div = document.createElement("div");
         div.className = "param-item" + (p.id === selectedParamId ? " active" : "");
-        const tagClass = p.cat === "Sérum" ? "serum" : (p.cat === "Urines" ? "urine" : "");
+        let tagClass = "";
+        if (p.cat === "Sérum") tagClass = "serum";
+        else if (p.cat === "Urines") tagClass = "urine";
+        else if (p.cat === "NFS") tagClass = "nfs";
+        else if (p.cat === "Para") tagClass = "para";
+        else if (p.cat === "Hormones") tagClass = "horm";
+        else if (p.cat === "Immuno") tagClass = "immuno";
+
         div.innerHTML = `
           <span><span class="cat-tag ${tagClass}">${p.cat}</span>${p.name}</span>
           <span class="param-meta">${p.silUnit}</span>
@@ -1238,9 +1126,7 @@
     copyBtn.addEventListener("click", () => {
       const text = resultMain.textContent;
       if (!text || text === "—" || text === "Saisie invalide") return;
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(text);
-      }
+      if (navigator.clipboard) navigator.clipboard.writeText(text);
       const old = copyBtn.textContent;
       copyBtn.textContent = "Copié ✓";
       setTimeout(() => { copyBtn.textContent = old; }, 1400);
@@ -1249,9 +1135,7 @@
     function formatSmart(num) {
       if (num === 0) return "0";
       const abs = Math.abs(num);
-      if (abs >= 10000 || (abs > 0 && abs < 0.0001)) {
-        return num.toExponential(4);
-      }
+      if (abs >= 10000 || (abs > 0 && abs < 0.0001)) return num.toExponential(4);
       if (abs >= 100) return num.toFixed(2).replace(/\.?0+$/, "");
       if (abs >= 1) return num.toFixed(4).replace(/\.?0+$/, "");
       return num.toFixed(6).replace(/\.?0+$/, "");
@@ -1278,15 +1162,17 @@
     function toElectroPct(value, unitId, totalProt) {
       if (unitId === "%") return value;
       const u = UNIT_SETS.electrophoresis.find((item) => item.id === unitId);
-      const gL = value * u.factor;
-      return (gL / totalProt) * 100;
+      return ((value * u.factor) / totalProt) * 100;
     }
 
     function fromElectroPct(pct, unitId, totalProt) {
       if (unitId === "%") return pct;
       const u = UNIT_SETS.electrophoresis.find((item) => item.id === unitId);
-      const gL = (pct / 100) * totalProt;
-      return gL / u.factor;
+      return ((pct / 100) * totalProt) / u.factor;
+    }
+
+    function isLinearMode(mode) {
+      return ["enzyme", "pctOnly", "wbcPlt", "rbc", "vol", "massCell", "parasite", "osmo", "hormUI", "rac", "ratioOnly"].includes(mode);
     }
 
     function renderPercentageBox(selected, silVal) {
@@ -1320,11 +1206,7 @@
           customRefTotal = e.target.value;
           const v = parseFloat(customRefTotal);
           const outSpan = customRefInput.nextElementSibling;
-          if (!isNaN(v) && v > 0) {
-            outSpan.textContent = ((silVal / v) * 100).toFixed(2) + " %";
-          } else {
-            outSpan.textContent = "—";
-          }
+          outSpan.textContent = (!isNaN(v) && v > 0) ? ((silVal / v) * 100).toFixed(2) + " %" : "—";
         });
       }
     }
@@ -1346,7 +1228,7 @@
 
       metaStrip.classList.remove("hidden");
       metaStrip.innerHTML = `
-        <span class="meta-pill">Milieu : ${selected.cat}</span>
+        <span class="meta-pill">Catégorie : ${selected.cat}</span>
         <span class="meta-pill">Échantillon : ${selected.sample}</span>
         <span class="meta-pill">Unité SIL : ${selected.silUnit}</span>
         ${selected.panel !== "None" ? `<span class="meta-pill">Panneau : ${selected.panel}</span>` : ""}
@@ -1363,10 +1245,7 @@
       if (isDict) {
         pctBox.classList.add("hidden");
         const chosen = dictSelect.value;
-        if (!chosen) {
-          resultCard.classList.add("hidden");
-          return;
-        }
+        if (!chosen) { resultCard.classList.add("hidden"); return; }
         resultCard.classList.remove("hidden");
         resultMain.textContent = chosen;
         const isNormal = chosen === selected.normalValue;
@@ -1374,7 +1253,7 @@
           ? `<span class="badge badge-ok">Normal (Valeur usuelle : ${selected.normalValue})</span>`
           : `<span class="badge badge-high">Anormal / Positif (Normal : ${selected.normalValue})</span>`;
         equivGrid.innerHTML = "";
-        formulaNote.textContent = `${selected.name} • Type de résultat : Dictionnaire (${selected.dictValues.join(", ")})`;
+        formulaNote.textContent = `${selected.name} • Dictionnaire (${selected.dictValues.join(", ")})`;
         return;
       }
 
@@ -1384,10 +1263,7 @@
 
       inputLabel.textContent = fromId ? `Valeur mesurée (${getUnitText(fromId)})` : "Valeur mesurée";
 
-      if (!fromId || !toId || rawVal === "") {
-        resultCard.classList.add("hidden");
-        return;
-      }
+      if (!fromId || !toId || rawVal === "") { resultCard.classList.add("hidden"); return; }
 
       const val = parseFloat(rawVal);
       const totalProt = parseFloat(totalProtInput.value);
@@ -1407,7 +1283,7 @@
       let silVal = 0;
       let converted = 0;
 
-      if (selected.mode === "enzyme") {
+      if (isLinearMode(selected.mode)) {
         const fFrom = units.find((u) => u.id === fromId).factor;
         const fTo = units.find((u) => u.id === toId).factor;
         silVal = val * fFrom;
@@ -1430,7 +1306,7 @@
         const [minSil, maxSil] = selected.refRange;
         let minTarget, maxTarget;
 
-        if (selected.mode === "enzyme") {
+        if (isLinearMode(selected.mode)) {
           const fTo = units.find((u) => u.id === toId).factor;
           minTarget = minSil / fTo;
           maxTarget = maxSil / fTo;
@@ -1446,13 +1322,8 @@
 
         let cls = "badge-ok";
         let label = "Dans les valeurs usuelles";
-        if (silVal < minSil) {
-          cls = "badge-low";
-          label = "Inférieur aux valeurs usuelles";
-        } else if (silVal > maxSil) {
-          cls = "badge-high";
-          label = "Supérieur aux valeurs usuelles";
-        }
+        if (silVal < minSil) { cls = "badge-low"; label = "Inférieur aux valeurs usuelles"; }
+        else if (silVal > maxSil) { cls = "badge-high"; label = "Supérieur aux valeurs usuelles"; }
 
         statusBadge.innerHTML = `<span class="badge ${cls}">${label} (${formatSmart(minTarget)} – ${formatSmart(maxTarget)} ${getUnitText(toId)})</span>`;
       } else {
@@ -1462,7 +1333,7 @@
       equivGrid.innerHTML = "";
       units.forEach((u) => {
         let uVal = 0;
-        if (selected.mode === "enzyme") {
+        if (isLinearMode(selected.mode)) {
           uVal = silVal / u.factor;
         } else if (isElectro) {
           uVal = fromElectroPct(silVal, u.id, totalProt);
@@ -1478,14 +1349,13 @@
 
       renderPercentageBox(selected, silVal);
 
-      if (selected.mode === "enzyme") {
-        formulaNote.textContent = `${selected.name} • Norme : ${selected.refRange[0]}–${selected.refRange[1]} ${selected.silUnit} • 1 µkat/L = 60 UI/L`;
-      } else if (isElectro) {
-        formulaNote.textContent = `${selected.name} • Norme : ${selected.refRange[0]}–${selected.refRange[1]} % • Calculé pour Protides totaux = ${totalProt} g/L`;
-      } else {
+      if (selected.M) {
         const normTxt = selected.refRange ? `${selected.refRange[0]}–${selected.refRange[1]} ${selected.silUnit}` : selected.refText;
         const valNote = selected.valence ? ` • Valence = ${selected.valence}` : "";
         formulaNote.textContent = `${selected.name} • M = ${selected.M} g/mol${valNote} • Norme : ${normTxt}`;
+      } else {
+        const normTxt = selected.refRange ? `${selected.refRange[0]}–${selected.refRange[1]} ${selected.silUnit}` : selected.refText;
+        formulaNote.textContent = `${selected.name} • Norme : ${normTxt}`;
       }
     }
 

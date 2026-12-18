@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>BioConv — Sérum, Urines & Pourcentages</title>
+  <style>
+    :root {
+      --primary: #0d9488;
+      --primary-dark: #0f766e;
+      --primary-light: #ccfbf1;
+      --primary-soft: #f0fdfa;
+      --accent: #0284c7;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --ok-bg: #dcfce7;
+      --ok-text: #166534;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --high-bg: #fee2e2;
+      --high-text: #991b1b;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .container {
+      background: var(--card);
+      width: 100%;
+      max-width: 620px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (min-width: 640px) {
+      body { padding: 24px 16px; align-items: center; }
+      .container {
+        min-height: auto;
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 20px 45px rgba(15, 23, 42, 0.10);
+      }
+    }
+
+    .header {
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 60%, var(--accent) 100%);
+      color: #ffffff;
+      padding: 20px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .header-text h1 {
+      margin: 0 0 2px 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .header-text p {
+      margin: 0;
+      font-size: 0.8rem;
+      opacity: 0.92;
+    }
+
+    .reset-btn {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .reset-btn:active { background: rgba(255, 255, 255, 0.35); }
+
+    .body-content {
+      padding: 18px 16px 28px 16px;
+      flex: 1;
+    }
+
+    @media (min-width: 640px) {
+      .body-content { padding: 26px 28px 28px 28px; }
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+      position: relative;
+    }
+
+    label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+      font-size: 0.88rem;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+
+    label span.hint {
+      font-weight: 500;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    select, input[type="number"], input[type="text"] {
+      width: 100%;
+      padding: 12px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 16px;
+      outline: none;
+      background: #fff;
+      color: var(--text);
+    }
+
+    select:focus, input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
+    }
+
+    .combo-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .combo-wrapper input {
+      padding-right: 74px;
+    }
+
+    .combo-actions {
+      position: absolute;
+      right: 6px;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 1rem;
+      cursor: pointer;
+      padding: 8px 9px;
+      border-radius: 8px;
+    }
+
+    .icon-btn:active { background: #e2e8f0; }
+
+    .param-dropdown {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      margin-top: 6px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      max-height: 54vh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      box-shadow: 0 16px 32px rgba(15, 23, 42, 0.22);
+      display: none;
+    }
+
+    .param-dropdown.open { display: block; }
+
+    .param-item {
+      padding: 12px 14px;
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.93rem;
+      gap: 8px;
+    }
+
+    .param-item:last-child { border-bottom: none; }
+    .param-item:active { background: var(--primary-soft); }
+
+    .param-item.active {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-weight: 700;
+    }
+
+    .param-meta {
+      font-size: 0.75rem;
+      color: var(--muted);
+      white-space: nowrap;
+      font-family: monospace;
+    }
+
+    .cat-tag {
+      display: inline-block;
+      background: #e2e8f0;
+      color: #334155;
+      font-size: 0.67rem;
+      padding: 2px 6px;
+      border-radius: 5px;
+      margin-right: 6px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .cat-tag.serum {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .cat-tag.urine {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .meta-pill {
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      color: #334155;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 6px;
+    }
+
+    .units-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 8px;
+      align-items: end;
+      margin-bottom: 16px;
+    }
+
+    button.swap-btn {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 0 14px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      cursor: pointer;
+      height: 46px;
+    }
+
+    button.swap-btn:active { opacity: 0.85; }
+
+    .result-card {
+      margin-top: 18px;
+      padding: 18px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, var(--primary-soft) 0%, #f8fafc 100%);
+      border: 1.5px solid #99f6e4;
+    }
+
+    .result-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .result-main {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-bottom: 6px;
+      word-break: break-word;
+    }
+
+    .copy-btn {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: #334155;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 7px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .badge-ok { background: var(--ok-bg); color: var(--ok-text); }
+    .badge-low { background: var(--warn-bg); color: var(--warn-text); }
+    .badge-high { background: var(--high-bg); color: var(--high-text); }
+
+    .grid-equiv {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 7px;
+      margin-top: 10px;
+      padding-top: 12px;
+      border-top: 1px solid #cbd5e1;
+      font-size: 0.88rem;
+    }
+
+    @media (min-width: 460px) {
+      .grid-equiv { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .equiv-item {
+      background: #fff;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .equiv-unit { color: var(--muted); font-weight: 600; }
+    .equiv-val { font-weight: 700; color: var(--text); font-family: monospace; }
+
+    .pct-box {
+      margin-top: 12px;
+      padding: 12px;
+      background: #ffffff;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+    }
+
+    .pct-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .pct-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.86rem;
+      padding: 4px 0;
+      gap: 8px;
+    }
+
+    .pct-custom-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed #e2e8f0;
+    }
+
+    .pct-custom-wrap input {
+      padding: 7px 10px;
+      font-size: 14px;
+      border-radius: 8px;
+      max-width: 130px;
+    }
+
+    .formula-note {
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="header-text">
+        <h1>BioConv — Sérum & Urines</h1>
+        <p id="headerSubtitle">Paramètres Sérum + Urines + % (A–Z) • Hors ligne</p>
+      </div>
+      <button type="button" class="reset-btn" id="resetAllBtn">↺ Effacer</button>
+    </div>
+
+    <div class="body-content">
+      <div class="form-group" id="comboContainer">
+        <label for="searchParam">
+          <span>Paramètre (Sérum / Urines)</span>
+          <span class="hint" id="paramCountHint">A → Z</span>
+        </label>
+        <div class="combo-wrapper">
+          <input type="text" id="searchParam" autocomplete="off" value="" placeholder="Taper nom, sérum ou urine..." />
+          <div class="combo-actions">
+            <button type="button" class="icon-btn hidden" id="clearParamBtn">✕</button>
+            <button type="button" class="icon-btn" id="toggleListBtn">▼</button>
+          </div>
+        </div>
+        <div class="param-dropdown" id="paramDropdown"></div>
+      </div>
+
+      <!-- Infos extraites de la fiche -->
+      <div class="meta-strip hidden" id="metaStrip"></div>
+
+      <!-- Protides totaux pour la conversion % <-> g/L de l'électrophorèse -->
+      <div class="form-group hidden" id="totalProtGroup">
+        <label for="totalProtInput">
+          <span>Protides totaux sériques (g/L)</span>
+          <span class="hint">Réf : 60 – 80 g/L</span>
+        </label>
+        <input type="number" id="totalProtInput" inputmode="decimal" step="0.1" min="1" value="70" placeholder="Ex: 70" />
+      </div>
+
+      <!-- Sélecteurs d'unités -->
+      <div class="units-row" id="unitsRow">
+        <div>
+          <label for="fromUnit">De l'unité</label>
+          <select id="fromUnit"></select>
+        </div>
+        <button type="button" class="swap-btn" id="swapBtn">⇄</button>
+        <div>
+          <label for="toUnit">Vers l'unité</label>
+          <select id="toUnit"></select>
+        </div>
+      </div>
+
+      <!-- Saisie numérique -->
+      <div class="form-group" id="numericInputGroup">
+        <label for="inputValue" id="inputLabel">Valeur mesurée</label>
+        <input type="number" id="inputValue" inputmode="decimal" step="any" min="0" value="" placeholder="Saisir le résultat..." />
+      </div>
+
+      <!-- Saisie dictionnaire -->
+      <div class="form-group hidden" id="dictInputGroup">
+        <label for="dictSelect">Résultat qualitatif (Dictionnaire)</label>
+        <select id="dictSelect"></select>
+      </div>
+
+      <div class="result-card hidden" id="resultCard">
+        <div class="result-top">
+          <div class="result-main" id="resultMain">—</div>
+          <button type="button" class="copy-btn" id="copyBtn">Copier</button>
+        </div>
+        <div id="statusBadge"></div>
+        <div class="grid-equiv" id="equivGrid"></div>
+        <div class="pct-box hidden" id="pctBox"></div>
+        <div class="formula-note" id="formulaNote"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Toutes les unités de conversion incluant %, ‰ et ppm
+    const UNIT_SETS = {
+      chem: [
+        { id: "g/L",    label: "g/L (‰)",           type: "mass",  factor: 1 },
+        { id: "g/dL",   label: "g/dL",              type: "mass",  factor: 10 },
+        { id: "%",      label: "% (g/100 mL)",      type: "mass",  factor: 10 },
+        { id: "permil", label: "‰ (g/L)",           type: "mass",  factor: 1 },
+        { id: "mg/L",   label: "mg/L (ppm)",        type: "mass",  factor: 1e-3 },
+        { id: "mg/dL",  label: "mg/dL",             type: "mass",  factor: 1e-2 },
+        { id: "ug/L",   label: "µg/L (ng/mL)",      type: "mass",  factor: 1e-6 },
+        { id: "ug/dL",  label: "µg/dL",             type: "mass",  factor: 1e-5 },
+        { id: "ng/dL",  label: "ng/dL (pg/mL)",      type: "mass",  factor: 1e-8 },
+        { id: "mmol/L", label: "mmol/L",            type: "molar", molFactor: 1e-3 },
+        { id: "umol/L", label: "µmol/L",            type: "molar", molFactor: 1e-6 },
+        { id: "nmol/L", label: "nmol/L",            type: "molar", molFactor: 1e-9 },
+        { id: "pmol/L", label: "pmol/L",            type: "molar", molFactor: 1e-12 }
+      ],
+      ion: [
+        { id: "mEq/L",  label: "mEq/L",             type: "eq",    molFactor: 1e-3 },
+        { id: "mmol/L", label: "mmol/L",            type: "molar", molFactor: 1e-3 },
+        { id: "umol/L", label: "µmol/L",            type: "molar", molFactor: 1e-6 },
+        { id: "g/L",    label: "g/L (‰)",           type: "mass",  factor: 1 },
+        { id: "g/dL",   label: "g/dL",              type: "mass",  factor: 10 },
+        { id: "%",      label: "% (g/100 mL)",      type: "mass",  factor: 10 },
+        { id: "mg/L",   label: "mg/L (ppm)",        type: "mass",  factor: 1e-3 },
+        { id: "mg/dL",  label: "mg/dL",             type: "mass",  factor: 1e-2 },
+        { id: "ug/L",   label: "µg/L (ng/mL)",      type: "mass",  factor: 1e-6 }
+      ],
+      urine24: [
+        { id: "g/24h",    label: "g/24h",           type: "mass",  factor: 1 },
+        { id: "%",        label: "% (g/100g)",      type: "mass",  factor: 10 },
+        { id: "mg/24h",   label: "mg/24h",          type: "mass",  factor: 1e-3 },
+        { id: "ug/24h",   label: "µg/24h",          type: "mass",  factor: 1e-6 },
+        { id: "mmol/24h", label: "mmol/24h",        type: "molar", molFactor: 1e-3 },
+        { id: "umol/24h", label: "µmol/24h",        type: "molar", molFactor: 1e-6 },
+        { id: "nmol/24h", label: "nmol/24h",        type: "molar", molFactor: 1e-9 }
+      ],
+      ion24: [
+        { id: "mEq/24h",  label: "mEq/24h",         type: "eq",    molFactor: 1e-3 },
+        { id: "mmol/24h", label: "mmol/24h",        type: "molar", molFactor: 1e-3 },
+        { id: "g/24h",    label: "g/24h",           type: "mass",  factor: 1 },
+        { id: "%",        label: "% (g/100g)",      type: "mass",  factor: 10 },
+        { id: "mg/24h",   label: "mg/24h",          type: "mass",  factor: 1e-3 }
+      ],
+      enzyme: [
+        { id: "UI/L",   label: "UI/L (U/L)",        factor: 1 },
+        { id: "U/mL",   label: "U/mL (kUI/L)",      factor: 1000 },
+        { id: "mUI/mL", label: "mUI/mL",            factor: 1 },
+        { id: "ukat/L", label: "µkat/L",            factor: 60 },
+        { id: "nkat/L", label: "nkat/L",            factor: 0.06 }
+      ],
+      electrophoresis: [
+        { id: "%",     label: "% (Fraction)",       type: "pct" },
+        { id: "g/L",   label: "g/L",                type: "gL",  factor: 1 },
+        { id: "g/dL",  label: "g/dL",               type: "gL",  factor: 10 },
+        { id: "mg/L",  label: "mg/L",               type: "gL",  factor: 1e-3 },
+        { id: "mg/dL", label: "mg/dL",              type: "gL",  factor: 1e-2 }
+      ]
+    };
+
+    const UNIT_DISPLAY_NAMES = {
+      permil: "‰ (g/L)",
+      "%": "%"
+    };
+
+    function getUnitText(id) {
+      return UNIT_DISPLAY_NAMES[id] || id;
+    }
+
+    // Tous les paramètres en version Sérum ET Urines (miction / 24h)
+    const RAW_PARAMETERS = [
+      // Acétone
+      {
+        id: "acetone_urine",
+        name: "Acétone recherche miction (Urines)",
+        cat: "Urines",
+        sample: "Urines",
+        panel: "None",
+        mode: "chem",
+        silUnit: "mg/L",
+        M: 58.08,
+        refText: "< 0.00 mg/L",
+        refCheck: (v) => v <= 0 ? { cls: "badge-ok", label: "Normal (< 0.00 mg/L)" } : { cls: "badge-high", label: "Présence détectée (> 0.00 mg/L)" }
+      },
+      {
+        id: "acetone_serum",
+        name: "Acétonémie (Acétone — Sérum)",
+        cat: "Sérum",
+        sample: "Sérum",
+        panel: "Bilan Biochimique",
+        mode: "chem",
+        silUnit: "mg/L",
+        M: 58.08,
+        refRange: [0.00, 10.00]
+      },
+
+      // Acide Urique
+      {
+        id: "acide_urique_serum",
+        name: "Acide Urique (Uricémie — Sérum)",
+        cat: "Sérum",
+        sample: "Sérum",
+        panel: "None",
+        mode: "chem",
+        silUnit: "mg/L",
+        M: 168.11,
+        refRange: [30.00, 60.00]
+      },
+      {
+        id: "acide_urique_urine",
+        name: "Acide Urique urinaire (Uricosurie — 24h)",
+        cat: "Urines",
+        sample: "Urines (24 h)",
+        panel: "Bilan Rénal",
+        mode: "urine24",
+        silUnit: "mg/24h",
+        M: 168.11,
+        refRange: [250.0, 750.0]
+      },
+
+      // Albumine & Micro-Albumine
+      {
+        id: "albumine_serum",
+        name: "Albumine sérique (Albuminémie — Sérum)",
+        cat: "Sérum",
+        sample: "Sérum",
+        panel: "Bilan Biochimique",
+        mode: "chem",
+        silUnit: "g/L",
+        M: 66430.0,
+        refRange: [36, 50]
+      },
+      {
+        id: "albumine_urine",
+        name: "Albumine recherche miction (Urines)",
+        cat: "Urines",
+        sample: "Urines",
+        panel: "Bilan Biochimique",
+        mode: "chem",
+        silUnit: "g/L",
+        M: 66430.0,
+        refRange: [0.00, 0.02]
+      },
+      {
+        id: "micro_albuminurie_24h",
+        name: "Micro-Albuminurie de 24 H (Urines)",
+        cat: "Urines",
+        sample: "Urines (24 h)",
+        panel: "None",
+        mode: "urine24",
+        silUnit: "g/24h",
+        M: 66430.0,
+        refRange: [0.00, 0.05]
+      },
+
+      // Électrophorèse des protéines (Sérum)
+      {
+        id: "alpha2_glob",
+        name: "Alpha 2 Globulines (Sérum)",
+        cat: "Sérum",
+        sample: "Sérum",
+        panel: "Électrophorèse des protéines",
+        mode: "electrophoresis",
+        silUnit: "%",
+        refRange: [7.10, 11.80]
+      },
+      {
+        id: "beta1_glob",
+        name: "Beta 1 Globulines (Sérum)",
+        cat: "Sérum",
+        sample: "Sérum",
+        panel: "Électrophorèse des protéines",
+        mode: "electrophoresis",
+        silUnit: "%",
+        refRange: [4.70, 7.20]
+      },
+      {
+        id: "beta2_glob",
+        name: "Beta 2 Globulines (Sérum)",
+        cat: "Sérum",
+        sample: "Sérum",
+        panel: "Électrophorèse des protéines",
+        mode: "electrophoresis",
+        silUnit: "%",
+        refRange: [3.20, 6.50]
+      },
+      {
+        id: "gamma_glob",
+        name: "Gamma Globulines (Sérum)",
+        cat: "Sérum",
+        sample: "Sérum",
+        panel: "Électrophorèse des protéines",
+        mode: "electrophoresis",
+        silUnit: "%",
+        refRange: [11.10, 18.80]
+      },
+
+      // Béta HCG & Grossesse
+      {
+        id: "beta_hcg_24h",
+        name: "Prolans (BHCG) urines de 24 h (Urines)",
+        cat: "Urines",
+        sample: "Urines (24 h)",
+        panel: "None",
+        mode: "chem",
+        silUnit: "g/L",
+        M: 36700.0,
+        refRange: [0.05, 0.20]
+      },
+      {
+        id: "beta_hcg_serum",
+        name: "Béta HCG plasmatique (Sérum)",
+        cat: "Sérum",
+        sample: "Sérum",
+        panel: "Hormonologie",
+        mode: "chem",
+        silUnit: "ug/L",
+        M: 36700.0,
+        refRange: [0.00, 0.50]
+      },
+      {
+        id: "test_grossesse",
+        name: "Test urinaire de grossesse (Urines)",
+        cat: "Urines",
+        sample: "Urines",
+        panel: "None",
+        mode: "dict",
+        silUnit: "Qualitatif",
+        dictValues: ["Negatif", "Positif"],
+        normalValue: "Negatif"
+      },
+
+      // Bilirubine
+      {
+        id: "bil_directe",
+        name: "Bil directe / Bilirubine directe (Sérum)",
+        cat: "Sérum",
+        sample: "Sérum",
+        panel: "None",
+        mode: "chem",
+        silUnit: "mg/L",
+        M: 584.66,
+        refRange: [0.00, 3.00]
+      },
+      {
+        id: "bil_totale",
+        name: "Bil Totale / Bilirubine Totale (Sérum)",
+        cat: "Sérum",
+        sample: "Sérum",
+        panel: "None",
+        mode: "chem",
+        silUnit: "mg/L",
+        M: 584.66,
+        refRange: [0.00, 10.00]
+      },
+
+      // Calcium
+      {
+        id: "calcium_serum",
+        name: "Calcium / Calcémie (Ca²⁺ — Sérum)",
+        cat: "Sérum",
+        sample: "Sérum",
+        panel: "Ionogramme Sanguin Complet",
+        mode: "ion",
+        silUnit: "mg/L",
+        M: 40.08,
+        valence: 2,
+        refRange: [88.00, 111.00]
+      },
+      {
+        id: "calcium_urine",
+        name: "Calcium urinaire / Calciurie (Urines 24h)",
+        cat: "Urines",
+        sample: "Urines (24 h)",
+        panel: "Ionogramme Urinaire",
+        mode: "ion24",
+        silUnit: "mg/24h",
+        M: 40.08,
+        valence: 2,
+        refRange: [100.0, 300.0]
+      },
+
+      // Chlore
+      {
+        id: "chlore_serum",
+        name: "Chlore / Chlorémie (Cl⁻ — Sérum)",
+        cat: "Sérum",
+        sample: "Sérum",
+        panel: "Ionogramme Sanguin / Complet",
+        mode: "ion",
+        silUnit: "mEq/L",
+        M: 35.45,
+        valence: 1,
+        refRange: [98.00, 110.00]
+      },
+      {
+        id: "chlore_urine",
+        name: "Chlore urinaire / Chlorurie (Urines 24h)",
+        cat: "Urines",
+        sample: "Urines (24 h)",
+        panel: "Ionogramme Urinaire",
+        mode: "ion24",
+        silUnit: "mEq/24h",
+        M: 35.45,
+        valence: 1,
+        refRange: [110.0, 250.0]
+      },
+
+      // Créatinine
+      {
+        id: "creatininemie",
+        name: "Créatininémie (Créatinine — Sérum)",
+        cat: "Sérum",
+        sample: "Tube Sec - Rouge (Sérum)",
+        panel: "None",
+        mode: "chem",
+        silUnit: "mg/L",
+        M: 113.12,
+        refRange: [6, 13]
+      },
+      {
+        id: "creatininurie_miction",
+        name: "Créatininurie sur miction (Créatinine — Urines)",
+        cat: "Urines",
+        sample: "Urines",
+        panel: "Bilan Rénal",
+        mode: "chem",
+        silUnit: "mg/L",
+        M: 113.12,
+        refRange: [500, 2000]
+      },
+      {
+        id: "creatininurie_24h",
+        name: "Créatininurie de 24 H (Créatinine — Urines)",
+        cat: "Urines",
+        sample: "Urines (24 h)",
+        panel: "Bilan Rénal",
+        mode: "urine24",
+        silUnit: "g/24h",
+        M: 113.12,
+        refRange: [0.80, 2.00]
+      },
+
+      // Glucose / Glycémie
+      {
+        id: "glycemie",
+        name: "Glycémie / Glucose (Sérum / Plasma)",
+        cat: "Sérum",
+        sample: "Tube Sec - Rouge (Sérum) / Plasma",
+        panel: "Bilan Biochimique, CHIMIE-LCR",
+        mode: "chem",
+        silUnit: "g/L",
+        M: 180.16,
+        refRange: [0.70, 1.10]
+      },
+      {
+        id: "sucre_urine",
+        name: "Sucre recherche miction / Glycosurie (Urines)",
+        cat: "Urines",
+        sample: "Urines",
+        panel: "None",
+        mode: "chem",
+        silUnit: "mg/L",
+        M: 180.16,
+        refText: "< 0.00 mg/L",
+        refCheck: (v) => v <= 0 ? { cls: "badge-ok", label: "Normal (< 0.00 mg/L)" } : { cls: "badge-high", label: "Présence détectée (> 0.00 mg/L)" }
+      },
+
+      // LDH
+      {
+        id: "ldh",
+        name: "LDH / Lactate Déshydrogénase (Sérum)",
+        cat: "Sérum",
+        sample: "Tube Sec - Rouge (Sérum)",
+        panel: "None",
+        mode: "enzyme",
+        silUnit: "UI/L",
+        refRange: [135, 225]
+      },
+
+      // LDL-Cholestérol
+      {
+        id: "ldl_chol",
+        name: "Ldl-Chol (Sérum)",
+        cat: "Sérum",
+        sample: "Sérum",
+        panel: "None",
+        mode: "chem",
+        silUnit: "g/L",
+        M: 386.65,
+        refRange: [1.12, 1.88]
+      },
+
+      // Magnésium
+      {
+        id: "magnesium_serum",
+        name: "Magnésium / Magnésémie (Mg²⁺ — Sérum)",
+        cat: "Sérum",
+        sample: "Sérum",
+        panel: "Ionogramme Sanguin Complet",
+        mode: "ion",
+        silUnit: "mg/L",
+        M: 24.31,
+        valence: 2,
+        refRange: [15.00, 25.00]
+      },
+      {
+        id: "magnesium_urine",
+        name: "Magnésium urinaire / Magnésurie (Urines 24h)",
+        cat: "Urines",
+        sample: "Urines (24 h)",
+        panel: "Ionogramme Urinaire",
+        mode: "ion24",
+        silUnit: "mg/24h",
+        M: 24.31,
+        valence: 2,
+        refRange: [50.0, 150.0]
+      },
+
+      // Potassium
+      {
+        id: "potassium_serum",
+        name: "Potassium / Kaliémie (K⁺ — Sérum)",
+        cat: "Sérum",
+        sample: "Sérum",
+        panel: "Ionogramme Sanguin / Complet",
+        mode: "ion",
+        silUnit: "mEq/L",
+        M: 39.10,
+        valence: 1,
+        refRange: [3.00, 5.00]
+      },
+      {
+        id: "potassium_urine",
+        name: "Potassium urinaire / Kaliurie (Urines 24h)",
+        cat: "Urines",
+        sample: "Urines (24 h)",
+        panel: "Ionogramme Urinaire",
+        mode: "ion24",
+        silUnit: "mEq/24h",
+        M: 39.10,
+        valence: 1,
+        refRange: [25.0, 125.0]
+      },
+
+      // Protéines / Protéinurie
+      {
+        id: "protides_serum",
+        name: "Protides totaux / Protidémie (Sérum)",
+        cat: "Sérum",
+        sample: "Sérum",
+        panel: "Bilan Biochimique",
+        mode: "chem",
+        silUnit: "g/L",
+        M: 66430.0,
+        refRange: [60.0, 80.0]
+      },
+      {
+        id: "proteinurie_24h",
+        name: "Protéinurie de 24 H (Urines)",
+        cat: "Urines",
+        sample: "Urines (24 h)",
+        panel: "None",
+        mode: "urine24",
+        silUnit: "g/24h",
+        M: 66430.0,
+        refRange: [0.00, 0.15]
+      },
+      {
+        id: "proteinurie_bandelette",
+        name: "Protéinurie sur bandelette (Urines)",
+        cat: "Urines",
+        sample: "Urines",
+        panel: "None",
+        mode: "dict",
+        silUnit: "Qualitatif",
+        dictValues: ["Negatif", "Positif +", "Positif ++", "Positif +++"],
+        normalValue: "Negatif"
+      },
+
+      // Sodium
+      {
+        id: "sodium_serum",
+        name: "Sodium / Natrémie (Na⁺ — Sérum)",
+        cat: "Sérum",
+        sample: "Sérum",
+        panel: "Ionogramme Sanguin / Complet",
+        mode: "ion",
+        silUnit: "mEq/L",
+        M: 22.99,
+        valence: 1,
+        refRange: [135.00, 145.00]
+      },
+      {
+        id: "sodium_urine",
+        name: "Sodium urinaire / Natriurie (Urines 24h)",
+        cat: "Urines",
+        sample: "Urines (24 h)",
+        panel: "Ionogramme Urinaire",
+        mode: "ion24",
+        silUnit: "mEq/24h",
+        M: 22.99,
+        valence: 1,
+        refRange: [40.0, 220.0]
+      },
+
+      // Transaminases
+      {
+        id: "transaminases_altl",
+        name: "Transaminases ALTL / GPT / TGP (Sérum)",
+        cat: "Sérum",
+        sample: "Tube Sec - Rouge (Sérum)",
+        panel: "Bilan Biochimique",
+        mode: "enzyme",
+        silUnit: "UI/L",
+        refRange: [7, 40]
+      },
+      {
+        id: "transaminases_astl",
+        name: "Transaminases ASTL / GOT / TGO (Sérum)",
+        cat: "Sérum",
+        sample: "Tube Sec - Rouge (Sérum)",
+        panel: "Bilan Biochimique",
+        mode: "enzyme",
+        silUnit: "UI/L",
+        refRange: [3, 40]
+      },
+
+      // Urée
+      {
+        id: "uree_serum",
+        name: "Urée / Urémie (Sérum)",
+        cat: "Sérum",
+        sample: "Sérum",
+        panel: "None",
+        mode: "chem",
+        silUnit: "g/L",
+        M: 60.06,
+        refRange: [0.15, 0.45]
+      },
+      {
+        id: "uree_urine_miction",
+        name: "Urée urinaire sur miction (Urines)",
+        cat: "Urines",
+        sample: "Urines",
+        panel: "Bilan Rénal",
+        mode: "chem",
+        silUnit: "g/L",
+        M: 60.06,
+        refRange: [10.0, 25.0]
+      },
+      {
+        id: "uree_urine_24h",
+        name: "Urée urinaire de 24 H (Urines)",
+        cat: "Urines",
+        sample: "Urines (24 h)",
+        panel: "Bilan Rénal",
+        mode: "urine24",
+        silUnit: "g/24h",
+        M: 60.06,
+        refRange: [15.0, 35.0]
+      }
+    ];
+
+    const PARAMETERS = [...RAW_PARAMETERS].sort((a, b) =>
+      a.name.localeCompare(b.name, "fr", { sensitivity: "base" })
+    );
+
+    document.getElementById("headerSubtitle").textContent = `${PARAMETERS.length} paramètres Sérum & Urines + % (A–Z)`;
+    document.getElementById("paramCountHint").textContent = `${PARAMETERS.length} paramètres (A → Z)`;
+
+    let selectedParamId = null;
+    let currentMode = null;
+    let customRefTotal = "";
+
+    const comboContainer = document.getElementById("comboContainer");
+    const searchInput = document.getElementById("searchParam");
+    const clearParamBtn = document.getElementById("clearParamBtn");
+    const toggleListBtn = document.getElementById("toggleListBtn");
+    const paramDropdown = document.getElementById("paramDropdown");
+    const metaStrip = document.getElementById("metaStrip");
+    const totalProtGroup = document.getElementById("totalProtGroup");
+    const totalProtInput = document.getElementById("totalProtInput");
+    const unitsRow = document.getElementById("unitsRow");
+    const fromUnitSelect = document.getElementById("fromUnit");
+    const toUnitSelect = document.getElementById("toUnit");
+    const swapBtn = document.getElementById("swapBtn");
+    const numericInputGroup = document.getElementById("numericInputGroup");
+    const inputLabel = document.getElementById("inputLabel");
+    const inputValue = document.getElementById("inputValue");
+    const dictInputGroup = document.getElementById("dictInputGroup");
+    const dictSelect = document.getElementById("dictSelect");
+    const resultCard = document.getElementById("resultCard");
+    const resultMain = document.getElementById("resultMain");
+    const copyBtn = document.getElementById("copyBtn");
+    const statusBadge = document.getElementById("statusBadge");
+    const equivGrid = document.getElementById("equivGrid");
+    const pctBox = document.getElementById("pctBox");
+    const formulaNote = document.getElementById("formulaNote");
+    const resetAllBtn = document.getElementById("resetAllBtn");
+
+    function syncInputWithSelected() {
+      if (!selectedParamId) {
+        searchInput.value = "";
+        clearParamBtn.classList.add("hidden");
+        return;
+      }
+      const p = PARAMETERS.find((item) => item.id === selectedParamId);
+      if (p) {
+        searchInput.value = p.name;
+        clearParamBtn.classList.remove("hidden");
+      }
+    }
+
+    function populateUnitsForParam(param) {
+      if (!param || param.mode === "dict") {
+        currentMode = param ? "dict" : null;
+        fromUnitSelect.innerHTML = `<option value="">— Choisir —</option>`;
+        toUnitSelect.innerHTML = `<option value="">— Choisir —</option>`;
+        return;
+      }
+
+      const units = UNIT_SETS[param.mode] || [];
+      if (currentMode !== param.mode) {
+        currentMode = param.mode;
+        fromUnitSelect.innerHTML = `<option value="">— Choisir —</option>`;
+        toUnitSelect.innerHTML = `<option value="">— Choisir —</option>`;
+        units.forEach((u) => {
+          const opt1 = document.createElement("option");
+          opt1.value = u.id;
+          opt1.textContent = u.label;
+          fromUnitSelect.appendChild(opt1);
+
+          const opt2 = document.createElement("option");
+          opt2.value = u.id;
+          opt2.textContent = u.label;
+          toUnitSelect.appendChild(opt2);
+        });
+      }
+
+      if (param.silUnit && units.some((u) => u.id === param.silUnit)) {
+        fromUnitSelect.value = param.silUnit;
+      }
+    }
+
+    function renderParamList(filter = "") {
+      paramDropdown.innerHTML = "";
+      const query = filter.trim().toLowerCase();
+
+      const filtered = PARAMETERS.filter((p) =>
+        p.name.toLowerCase().includes(query) ||
+        p.cat.toLowerCase().includes(query) ||
+        p.sample.toLowerCase().includes(query)
+      );
+
+      if (filtered.length === 0) {
+        paramDropdown.innerHTML = `<div class="param-item" style="color:#64748b; cursor:default;">Aucun paramètre trouvé</div>`;
+        return;
+      }
+
+      filtered.forEach((p) => {
+        const div = document.createElement("div");
+        div.className = "param-item" + (p.id === selectedParamId ? " active" : "");
+        const tagClass = p.cat === "Sérum" ? "serum" : (p.cat === "Urines" ? "urine" : "");
+        div.innerHTML = `
+          <span><span class="cat-tag ${tagClass}">${p.cat}</span>${p.name}</span>
+          <span class="param-meta">${p.silUnit}</span>
+        `;
+        div.addEventListener("click", () => {
+          selectedParamId = p.id;
+          customRefTotal = "";
+          populateUnitsForParam(p);
+          if (p.mode === "dict") {
+            dictSelect.innerHTML = `<option value="">— Choisir un résultat —</option>` +
+              p.dictValues.map((val) => `<option value="${val}">${val}</option>`).join("");
+          }
+          syncInputWithSelected();
+          closeDropdown();
+          calculate();
+        });
+        paramDropdown.appendChild(div);
+      });
+    }
+
+    function openDropdown(showAll = false) {
+      renderParamList(showAll ? "" : searchInput.value);
+      paramDropdown.classList.add("open");
+    }
+
+    function closeDropdown() {
+      paramDropdown.classList.remove("open");
+      syncInputWithSelected();
+    }
+
+    searchInput.addEventListener("focus", () => {
+      searchInput.select();
+      openDropdown(true);
+    });
+
+    searchInput.addEventListener("input", () => {
+      clearParamBtn.classList.toggle("hidden", searchInput.value === "" && !selectedParamId);
+      openDropdown(false);
+    });
+
+    clearParamBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      selectedParamId = null;
+      currentMode = null;
+      customRefTotal = "";
+      searchInput.value = "";
+      clearParamBtn.classList.add("hidden");
+      fromUnitSelect.innerHTML = `<option value="">— Choisir —</option>`;
+      toUnitSelect.innerHTML = `<option value="">— Choisir —</option>`;
+      calculate();
+      searchInput.focus();
+      openDropdown(true);
+    });
+
+    toggleListBtn.addEventListener("click", () => {
+      if (paramDropdown.classList.contains("open")) {
+        closeDropdown();
+      } else {
+        searchInput.focus();
+        openDropdown(true);
+      }
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!comboContainer.contains(e.target)) {
+        closeDropdown();
+      }
+    });
+
+    resetAllBtn.addEventListener("click", () => {
+      selectedParamId = null;
+      currentMode = null;
+      customRefTotal = "";
+      searchInput.value = "";
+      clearParamBtn.classList.add("hidden");
+      fromUnitSelect.innerHTML = `<option value="">— Choisir —</option>`;
+      toUnitSelect.innerHTML = `<option value="">— Choisir —</option>`;
+      inputValue.value = "";
+      dictSelect.value = "";
+      closeDropdown();
+      calculate();
+    });
+
+    copyBtn.addEventListener("click", () => {
+      const text = resultMain.textContent;
+      if (!text || text === "—" || text === "Saisie invalide") return;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(text);
+      }
+      const old = copyBtn.textContent;
+      copyBtn.textContent = "Copié ✓";
+      setTimeout(() => { copyBtn.textContent = old; }, 1400);
+    });
+
+    function formatSmart(num) {
+      if (num === 0) return "0";
+      const abs = Math.abs(num);
+      if (abs >= 10000 || (abs > 0 && abs < 0.0001)) {
+        return num.toExponential(4);
+      }
+      if (abs >= 100) return num.toFixed(2).replace(/\.?0+$/, "");
+      if (abs >= 1) return num.toFixed(4).replace(/\.?0+$/, "");
+      return num.toFixed(6).replace(/\.?0+$/, "");
+    }
+
+    function toBaseMass(value, unitId, param) {
+      const units = UNIT_SETS[param.mode];
+      const u = units.find((item) => item.id === unitId);
+      const val = param.valence || 1;
+      if (u.type === "mass") return value * u.factor;
+      if (u.type === "eq") return (value / val) * u.molFactor * param.M;
+      return value * u.molFactor * param.M;
+    }
+
+    function fromBaseMass(baseVal, unitId, param) {
+      const units = UNIT_SETS[param.mode];
+      const u = units.find((item) => item.id === unitId);
+      const val = param.valence || 1;
+      if (u.type === "mass") return baseVal / u.factor;
+      if (u.type === "eq") return ((baseVal / param.M) / u.molFactor) * val;
+      return (baseVal / param.M) / u.molFactor;
+    }
+
+    function toElectroPct(value, unitId, totalProt) {
+      if (unitId === "%") return value;
+      const u = UNIT_SETS.electrophoresis.find((item) => item.id === unitId);
+      const gL = value * u.factor;
+      return (gL / totalProt) * 100;
+    }
+
+    function fromElectroPct(pct, unitId, totalProt) {
+      if (unitId === "%") return pct;
+      const u = UNIT_SETS.electrophoresis.find((item) => item.id === unitId);
+      const gL = (pct / 100) * totalProt;
+      return gL / u.factor;
+    }
+
+    function renderPercentageBox(selected, silVal) {
+      pctBox.classList.remove("hidden");
+      const maxRef = selected.refRange ? selected.refRange[1] : null;
+      const pctOfMax = (maxRef && maxRef > 0) ? ((silVal / maxRef) * 100).toFixed(1) : null;
+
+      const refTotalVal = parseFloat(customRefTotal);
+      const pctOfCustom = (!isNaN(refTotalVal) && refTotalVal > 0)
+        ? ((silVal / refTotalVal) * 100).toFixed(2) + " %"
+        : "—";
+
+      pctBox.innerHTML = `
+        <div class="pct-title">Conversions en Pourcentage (%)</div>
+        ${pctOfMax !== null ? `
+          <div class="pct-row">
+            <span>Rapport à la borne max (${maxRef} ${selected.silUnit}) :</span>
+            <strong>${pctOfMax} %</strong>
+          </div>
+        ` : ""}
+        <div class="pct-custom-wrap">
+          <span style="font-size:0.82rem; color:#334155;">% d'une valeur totale (${selected.silUnit}) :</span>
+          <input type="number" id="customRefInput" inputmode="decimal" step="any" min="0" value="${customRefTotal}" placeholder="Total..." />
+          <strong style="margin-left:auto; font-family:monospace;">${pctOfCustom}</strong>
+        </div>
+      `;
+
+      const customRefInput = document.getElementById("customRefInput");
+      if (customRefInput) {
+        customRefInput.addEventListener("input", (e) => {
+          customRefTotal = e.target.value;
+          const v = parseFloat(customRefTotal);
+          const outSpan = customRefInput.nextElementSibling;
+          if (!isNaN(v) && v > 0) {
+            outSpan.textContent = ((silVal / v) * 100).toFixed(2) + " %";
+          } else {
+            outSpan.textContent = "—";
+          }
+        });
+      }
+    }
+
+    function calculate() {
+      const selected = PARAMETERS.find((p) => p.id === selectedParamId);
+
+      if (!selected) {
+        metaStrip.classList.add("hidden");
+        totalProtGroup.classList.add("hidden");
+        unitsRow.classList.remove("hidden");
+        numericInputGroup.classList.remove("hidden");
+        dictInputGroup.classList.add("hidden");
+        resultCard.classList.add("hidden");
+        pctBox.classList.add("hidden");
+        inputLabel.textContent = "Valeur mesurée";
+        return;
+      }
+
+      metaStrip.classList.remove("hidden");
+      metaStrip.innerHTML = `
+        <span class="meta-pill">Milieu : ${selected.cat}</span>
+        <span class="meta-pill">Échantillon : ${selected.sample}</span>
+        <span class="meta-pill">Unité SIL : ${selected.silUnit}</span>
+        ${selected.panel !== "None" ? `<span class="meta-pill">Panneau : ${selected.panel}</span>` : ""}
+      `;
+
+      const isDict = selected.mode === "dict";
+      const isElectro = selected.mode === "electrophoresis";
+
+      totalProtGroup.classList.toggle("hidden", !isElectro);
+      unitsRow.classList.toggle("hidden", isDict);
+      numericInputGroup.classList.toggle("hidden", isDict);
+      dictInputGroup.classList.toggle("hidden", !isDict);
+
+      if (isDict) {
+        pctBox.classList.add("hidden");
+        const chosen = dictSelect.value;
+        if (!chosen) {
+          resultCard.classList.add("hidden");
+          return;
+        }
+        resultCard.classList.remove("hidden");
+        resultMain.textContent = chosen;
+        const isNormal = chosen === selected.normalValue;
+        statusBadge.innerHTML = isNormal
+          ? `<span class="badge badge-ok">Normal (Valeur usuelle : ${selected.normalValue})</span>`
+          : `<span class="badge badge-high">Anormal / Positif (Normal : ${selected.normalValue})</span>`;
+        equivGrid.innerHTML = "";
+        formulaNote.textContent = `${selected.name} • Type de résultat : Dictionnaire (${selected.dictValues.join(", ")})`;
+        return;
+      }
+
+      const fromId = fromUnitSelect.value;
+      const toId = toUnitSelect.value;
+      const rawVal = inputValue.value.trim();
+
+      inputLabel.textContent = fromId ? `Valeur mesurée (${getUnitText(fromId)})` : "Valeur mesurée";
+
+      if (!fromId || !toId || rawVal === "") {
+        resultCard.classList.add("hidden");
+        return;
+      }
+
+      const val = parseFloat(rawVal);
+      const totalProt = parseFloat(totalProtInput.value);
+
+      if (isNaN(val) || val < 0 || (isElectro && (isNaN(totalProt) || totalProt <= 0))) {
+        resultCard.classList.remove("hidden");
+        resultMain.textContent = "Saisie invalide";
+        statusBadge.innerHTML = "";
+        equivGrid.innerHTML = "";
+        pctBox.classList.add("hidden");
+        formulaNote.textContent = "Veuillez saisir une valeur numérique positive.";
+        return;
+      }
+
+      resultCard.classList.remove("hidden");
+      const units = UNIT_SETS[selected.mode];
+      let silVal = 0;
+      let converted = 0;
+
+      if (selected.mode === "enzyme") {
+        const fFrom = units.find((u) => u.id === fromId).factor;
+        const fTo = units.find((u) => u.id === toId).factor;
+        silVal = val * fFrom;
+        converted = silVal / fTo;
+      } else if (isElectro) {
+        silVal = toElectroPct(val, fromId, totalProt);
+        converted = fromElectroPct(silVal, toId, totalProt);
+      } else {
+        const baseMass = toBaseMass(val, fromId, selected);
+        converted = fromBaseMass(baseMass, toId, selected);
+        silVal = fromBaseMass(baseMass, selected.silUnit, selected);
+      }
+
+      resultMain.textContent = `${formatSmart(converted)} ${getUnitText(toId)}`;
+
+      if (selected.refCheck) {
+        const check = selected.refCheck(silVal);
+        statusBadge.innerHTML = `<span class="badge ${check.cls}">${check.label}</span>`;
+      } else if (selected.refRange) {
+        const [minSil, maxSil] = selected.refRange;
+        let minTarget, maxTarget;
+
+        if (selected.mode === "enzyme") {
+          const fTo = units.find((u) => u.id === toId).factor;
+          minTarget = minSil / fTo;
+          maxTarget = maxSil / fTo;
+        } else if (isElectro) {
+          minTarget = fromElectroPct(minSil, toId, totalProt);
+          maxTarget = fromElectroPct(maxSil, toId, totalProt);
+        } else {
+          const minBase = toBaseMass(minSil, selected.silUnit, selected);
+          const maxBase = toBaseMass(maxSil, selected.silUnit, selected);
+          minTarget = fromBaseMass(minBase, toId, selected);
+          maxTarget = fromBaseMass(maxBase, toId, selected);
+        }
+
+        let cls = "badge-ok";
+        let label = "Dans les valeurs usuelles";
+        if (silVal < minSil) {
+          cls = "badge-low";
+          label = "Inférieur aux valeurs usuelles";
+        } else if (silVal > maxSil) {
+          cls = "badge-high";
+          label = "Supérieur aux valeurs usuelles";
+        }
+
+        statusBadge.innerHTML = `<span class="badge ${cls}">${label} (${formatSmart(minTarget)} – ${formatSmart(maxTarget)} ${getUnitText(toId)})</span>`;
+      } else {
+        statusBadge.innerHTML = "";
+      }
+
+      equivGrid.innerHTML = "";
+      units.forEach((u) => {
+        let uVal = 0;
+        if (selected.mode === "enzyme") {
+          uVal = silVal / u.factor;
+        } else if (isElectro) {
+          uVal = fromElectroPct(silVal, u.id, totalProt);
+        } else {
+          const baseMass = toBaseMass(silVal, selected.silUnit, selected);
+          uVal = fromBaseMass(baseMass, u.id, selected);
+        }
+        const div = document.createElement("div");
+        div.className = "equiv-item";
+        div.innerHTML = `<span class="equiv-unit">${u.label}</span><span class="equiv-val">${formatSmart(uVal)}</span>`;
+        equivGrid.appendChild(div);
+      });
+
+      renderPercentageBox(selected, silVal);
+
+      if (selected.mode === "enzyme") {
+        formulaNote.textContent = `${selected.name} • Norme : ${selected.refRange[0]}–${selected.refRange[1]} ${selected.silUnit} • 1 µkat/L = 60 UI/L`;
+      } else if (isElectro) {
+        formulaNote.textContent = `${selected.name} • Norme : ${selected.refRange[0]}–${selected.refRange[1]} % • Calculé pour Protides totaux = ${totalProt} g/L`;
+      } else {
+        const normTxt = selected.refRange ? `${selected.refRange[0]}–${selected.refRange[1]} ${selected.silUnit}` : selected.refText;
+        const valNote = selected.valence ? ` • Valence = ${selected.valence}` : "";
+        formulaNote.textContent = `${selected.name} • M = ${selected.M} g/mol${valNote} • Norme : ${normTxt}`;
+      }
+    }
+
+    swapBtn.addEventListener("click", () => {
+      const temp = fromUnitSelect.value;
+      fromUnitSelect.value = toUnitSelect.value;
+      toUnitSelect.value = temp;
+      calculate();
+    });
+
+    totalProtInput.addEventListener("input", calculate);
+    fromUnitSelect.addEventListener("change", calculate);
+    toUnitSelect.addEventListener("change", calculate);
+    inputValue.addEventListener("input", calculate);
+    dictSelect.addEventListener("change", calculate);
+  </script>
+</body>
+</html>
